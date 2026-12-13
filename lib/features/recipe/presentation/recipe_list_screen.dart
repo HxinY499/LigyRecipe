@@ -140,16 +140,26 @@ class _CategoryRail extends StatelessWidget {
         border: Border(right: BorderSide(color: colors.line)),
       ),
       child: SizedBox(
-        width: 64,
+        width: 58,
         child: ListView(
           padding: EdgeInsets.only(top: top, bottom: 24),
           children: [
-            for (final category in RecipeCategory.values)
+            for (final category in RecipeCategory.values) ...[
               _CategoryItem(
                 label: category.label,
                 selected: selected == category.value,
                 onTap: () => onSelect(category.value),
               ),
+              if (category != RecipeCategory.other)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Divider(
+                    height: 10,
+                    thickness: 0.6,
+                    color: colors.lineSoft,
+                  ),
+                ),
+            ],
           ],
         ),
       ),
@@ -172,22 +182,42 @@ class _CategoryItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
+      padding: const EdgeInsets.fromLTRB(4, 0, 0, 2),
       child: Material(
         color: selected ? colors.primarySoft : Colors.transparent,
-        borderRadius: context.radii.chipAll,
+        borderRadius: const BorderRadius.horizontal(left: Radius.circular(14)),
         child: InkWell(
           onTap: onTap,
-          borderRadius: context.radii.chipAll,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: Text(
-              label,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                color: selected ? colors.primary : colors.muted,
+          borderRadius: const BorderRadius.horizontal(
+            left: Radius.circular(14),
+          ),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border(
+                right: BorderSide(
+                  color: selected ? colors.primary : Colors.transparent,
+                  width: 2,
+                ),
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Column(
+                children: [
+                  for (final char in label.characters)
+                    Text(
+                      char,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 14,
+                        height: 1.15,
+                        fontWeight: selected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                        color: selected ? colors.primary : colors.muted,
+                      ),
+                    ),
+                ],
               ),
             ),
           ),

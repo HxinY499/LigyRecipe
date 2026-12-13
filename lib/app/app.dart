@@ -11,6 +11,7 @@ import '../core/appearance/appearance.dart';
 import '../core/branding/app_brand.dart';
 import '../core/media/image_storage.dart';
 import '../core/theme/app_theme.dart';
+import '../shared/widgets/paper_backdrop.dart';
 import 'home_shell.dart';
 
 class LigyRecipeApp extends ConsumerWidget {
@@ -60,7 +61,12 @@ class _ThemedShell extends StatelessWidget {
         ),
         child: FTheme(
           data: foruiThemeFor(colors.brightness, config),
-          child: FToaster(child: _withWallpaper(colors, child)),
+          child: FToaster(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [const PaperBackdrop(), _withWallpaper(colors, child)],
+            ),
+          ),
         ),
       ),
     );

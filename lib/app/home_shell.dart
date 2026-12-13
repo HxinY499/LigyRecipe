@@ -217,9 +217,9 @@ class _BottomNavBar extends StatelessWidget {
         child: Container(
           height: _floatHeight,
           decoration: BoxDecoration(
-            color: colors.surface,
+            color: colors.surface.withValues(alpha: 0.94),
             borderRadius: BorderRadius.circular(_floatHeight / 2),
-            border: Border.all(color: colors.lineSoft),
+            border: Border.all(color: colors.line),
             boxShadow: colors.shadowCard,
           ),
           clipBehavior: Clip.antiAlias,
@@ -229,8 +229,8 @@ class _BottomNavBar extends StatelessWidget {
     }
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: colors.surface,
-        border: Border(top: BorderSide(color: colors.lineSoft)),
+        color: colors.surface.withValues(alpha: 0.92),
+        border: Border(top: BorderSide(color: colors.line)),
       ),
       child: SizedBox(
         height: _barHeight + bottomInset,
@@ -314,20 +314,38 @@ class _NavItemState extends State<_NavItem>
         builder: (context, color, _) => Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            AnimatedBuilder(
-              animation: _scale,
-              builder: (context, child) =>
-                  Transform.scale(scale: _scale.value, child: child),
-              child: Icon(widget.icon, size: 20, color: color),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              widget.label,
-              style: TextStyle(
-                color: color,
-                fontSize: 11,
-                height: 1.1,
-                fontWeight: widget.selected ? FontWeight.w600 : FontWeight.w400,
+            AnimatedContainer(
+              duration: context.motion(const Duration(milliseconds: 220)),
+              curve: Curves.easeOutCubic,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              decoration: BoxDecoration(
+                color: widget.selected
+                    ? colors.primarySoft
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AnimatedBuilder(
+                    animation: _scale,
+                    builder: (context, child) =>
+                        Transform.scale(scale: _scale.value, child: child),
+                    child: Icon(widget.icon, size: 20, color: color),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    widget.label,
+                    style: TextStyle(
+                      color: color,
+                      fontSize: 11,
+                      height: 1.1,
+                      fontWeight: widget.selected
+                          ? FontWeight.w700
+                          : FontWeight.w400,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],

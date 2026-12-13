@@ -671,7 +671,7 @@ ThemeData buildAppTheme({
       tertiary: colors.expense,
       surface: colors.surface,
     ),
-    scaffoldBackgroundColor: colors.canvas,
+    scaffoldBackgroundColor: Colors.transparent,
   );
   final text = base.textTheme;
   return base.copyWith(
@@ -904,6 +904,7 @@ ThemeData buildMaterialTheme(
   final base = foruiThemeFor(brightness, config).toApproximateMaterialTheme();
   final transitions = config.motion.pageTransitions;
   return base.copyWith(
+    scaffoldBackgroundColor: Colors.transparent,
     extensions: [
       colors,
       AppRadius(scale: config.corner.scale),
