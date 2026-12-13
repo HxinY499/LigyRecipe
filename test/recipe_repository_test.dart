@@ -115,6 +115,21 @@ void main() {
     expect(source.pageUrl, 'https://www.bilibili.com/video/BV1xx411c7mD');
   });
 
+  test('saves the four common garnishes and keeps ingredients', () async {
+    final id = await repository.saveRecipe(
+      RecipeDraft(
+        name: '番茄炒蛋',
+        servings: 2,
+        ingredients: [IngredientDraft(name: '鸡蛋', amount: '3 个')],
+        garnishes: const ['大葱', '蒜泥', '葱花', '小米辣', '蒜泥'],
+      ),
+    );
+    final detail = await repository.loadRecipe(id);
+    expect(detail!.garnishes, ['蒜泥', '葱花', '小米辣', '大葱']);
+    expect(detail.ingredients.single.name, '鸡蛋');
+    expect(detail.recipe.servings, 2);
+  });
+
   test('stores one to five stars and keeps servings', () async {
     final id = await repository.saveRecipe(
       RecipeDraft(name: '红烧肉', servings: 4, difficulty: 4),

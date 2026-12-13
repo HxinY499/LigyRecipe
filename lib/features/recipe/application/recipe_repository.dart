@@ -102,6 +102,11 @@ class RecipeRepository {
               ..where((row) => row.recipeId.equals(id))
               ..orderBy([(row) => OrderingTerm.asc(row.sortOrder)]))
             .get();
+    final garnishes =
+        await (_db.select(_db.recipeGarnishes)
+              ..where((row) => row.recipeId.equals(id))
+              ..orderBy([(row) => OrderingTerm.asc(row.sortOrder)]))
+            .get();
     final steps =
         await (_db.select(_db.steps)
               ..where((row) => row.recipeId.equals(id))
@@ -142,6 +147,7 @@ class RecipeRepository {
       ingredients: ingredients,
       steps: steps,
       tags: tags,
+      garnishes: [for (final row in garnishes) row.name],
       sources: sources,
       logs: [
         for (final log in logs)
@@ -241,6 +247,7 @@ class RecipeRepository {
       }
       await _replaceIngredients(id, draft.ingredients);
       await _replaceSteps(id, draft.steps);
+      await _replaceGarnishes(id, draft.garnishes);
       await _replaceTags(id, draft.tagIds);
     });
     return id;
@@ -488,6 +495,34 @@ class RecipeRepository {
               timerMinutes: Value(
                 minutes != null && minutes > 0 ? minutes : null,
               ),
+              sortOrder: Value(order),
+            ),
+          );
+      order++;
+    }
+  }
+
+  Future<void> _replaceGarnishes(String recipeId, List<String> names) async {
+    await (_db.delete(
+      _db.recipeGarnishes,
+    )..where((row) => row.recipeId.equals(recipeId))).go();
+    final seen = <String>{};
+    final ordered = <String>[
+      for (final name in commonGarnishes)
+        if (names.any((item) => item.trim() == name)) name,
+      for (final name in names.map((item) => item.trim()))
+        if (name.isNotEmpty && !commonGarnishes.contains(name)) name,
+    ];
+    var order = 0;
+    for (final name in ordered) {
+      if (!seen.add(name)) continue;
+      await _db
+          .into(_db.recipeGarnishes)
+          .insert(
+            RecipeGarnishesCompanion.insert(
+              id: _uuid.v4(),
+              recipeId: recipeId,
+              name: name,
               sortOrder: Value(order),
             ),
           );

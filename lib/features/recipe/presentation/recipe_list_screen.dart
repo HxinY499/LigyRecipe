@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
-import '../../../core/database/app_database.dart';
-import '../../../core/database/default_tags.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_widgets.dart';
 import '../domain/recipe_models.dart';
@@ -29,7 +27,6 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
   @override
   Widget build(BuildContext context) {
     final summaries = ref.watch(recipeSummariesProvider);
-    final tags = ref.watch(tagsProvider);
     final filter = ref.watch(recipeFilterProvider);
     final bottom = MediaQuery.paddingOf(context).bottom + 128;
     return AppPageHeader(
@@ -63,11 +60,6 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
                       .copyWith(query: value);
                 },
               ),
-              const SizedBox(height: 16),
-              tags.maybeWhen(
-                data: (rows) => _TagFilters(tags: rows, filter: filter),
-                orElse: () => const SizedBox.shrink(),
-              ),
               const SizedBox(height: 20),
               ...summaries.when(
                 data: (rows) {
@@ -80,7 +72,7 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
                         title: rows.isEmpty ? '还没有菜谱' : '没有符合的菜',
                         subtitle: rows.isEmpty
                             ? '点下方「新菜」记下第一道。'
-                            : '换个菜名、食材或标签再试试。',
+                            : '换个菜名或食材再试试。',
                       ),
                     ];
                   }
@@ -105,36 +97,6 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _TagFilters extends ConsumerWidget {
-  const _TagFilters({required this.tags, required this.filter});
-
-  final List<TagRow> tags;
-  final RecipeFilter filter;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          for (final group in tagGroupOrder) ...[
-            for (final tag in tags.where((row) => row.groupKey == group))
-              FilterChipButton(
-                label: tag.name,
-                selected: filter.tagId == tag.id,
-                onTap: () {
-                  final clear = filter.tagId == tag.id;
-                  ref.read(recipeFilterProvider.notifier).state = filter
-                      .copyWith(tagId: tag.id, clearTag: clear);
-                },
-              ),
-          ],
-        ],
-      ),
     );
   }
 }

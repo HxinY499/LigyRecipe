@@ -12,6 +12,8 @@ int difficultyStars(int value) {
 
 enum RecipeStatusFilter { want, often, cooked }
 
+const commonGarnishes = ['蒜泥', '葱花', '小米辣', '大葱'];
+
 const tastinessLabels = {1: '不太好吃', 2: '一般', 3: '还行', 4: '好吃', 5: '特别好吃'};
 
 String tastinessLabel(int value) => tastinessLabels[value] ?? '$value';
@@ -105,6 +107,7 @@ class RecipeDetail {
     required this.ingredients,
     required this.steps,
     required this.tags,
+    required this.garnishes,
     required this.sources,
     required this.logs,
   });
@@ -113,6 +116,7 @@ class RecipeDetail {
   final List<IngredientRow> ingredients;
   final List<StepRow> steps;
   final List<TagRow> tags;
+  final List<String> garnishes;
   final List<RecipeSourceRow> sources;
   final List<CookLogView> logs;
 }
@@ -165,10 +169,12 @@ class RecipeDraft {
     this.cookOften = false,
     this.hasCooked = false,
     List<String>? tagIds,
+    List<String>? garnishes,
     List<IngredientDraft>? ingredients,
     List<StepDraft>? steps,
     List<SourceDraft>? sources,
   }) : tagIds = tagIds ?? <String>[],
+       garnishes = garnishes ?? <String>[],
        ingredients = ingredients ?? <IngredientDraft>[],
        steps = steps ?? <StepDraft>[],
        sources = sources ?? <SourceDraft>[];
@@ -183,6 +189,7 @@ class RecipeDraft {
   bool cookOften;
   bool hasCooked;
   final List<String> tagIds;
+  final List<String> garnishes;
   final List<IngredientDraft> ingredients;
   final List<StepDraft> steps;
   final List<SourceDraft> sources;
@@ -200,6 +207,7 @@ class RecipeDraft {
       cookOften: recipe.cookOften,
       hasCooked: recipe.hasCooked,
       tagIds: detail.tags.map((tag) => tag.id).toList(),
+      garnishes: List.of(detail.garnishes),
       ingredients: [
         for (final row in detail.ingredients)
           IngredientDraft(id: row.id, name: row.name, amount: row.amount),

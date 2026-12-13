@@ -23,6 +23,18 @@ class Recipes extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+@DataClassName('GarnishRow')
+class RecipeGarnishes extends Table {
+  TextColumn get id => text()();
+  TextColumn get recipeId =>
+      text().references(Recipes, #id, onDelete: KeyAction.cascade)();
+  TextColumn get name => text()();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 @DataClassName('IngredientRow')
 class Ingredients extends Table {
   TextColumn get id => text()();
@@ -117,6 +129,7 @@ class RecipeSources extends Table {
 @DriftDatabase(
   tables: [
     Recipes,
+    RecipeGarnishes,
     Ingredients,
     Steps,
     Tags,
@@ -132,7 +145,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -152,6 +165,14 @@ class AppDatabase extends _$AppDatabase {
             ELSE difficulty
           END
         ''');
+      }
+      if (from < 3) {
+        final existing = await customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'recipe_garnishes'",
+        ).get();
+        if (existing.isEmpty) {
+          await migrator.createTable(recipeGarnishes);
+        }
       }
     },
     beforeOpen: (_) async {

@@ -117,38 +117,70 @@ class _DetailBody extends ConsumerWidget {
                 fontSize: 14,
                 starSize: 18,
               ),
-              if (detail.tags.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final tag in detail.tags) _TagLabel(tag.name),
-                  ],
-                ),
-              ],
-              const SectionHeading('食材'),
-              if (detail.ingredients.isEmpty)
-                Text('还没有食材', style: TextStyle(color: colors.muted))
-              else
-                for (final item in detail.ingredients)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Row(
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(
-                          child: Text(
-                            item.name,
-                            style: TextStyle(fontSize: 16, color: colors.ink),
-                          ),
-                        ),
-                        Text(
-                          item.amount.isEmpty ? '用量未填' : item.amount,
-                          style: TextStyle(fontSize: 15, color: colors.muted),
-                        ),
+                        const SectionHeading('食材'),
+                        if (detail.ingredients.isEmpty)
+                          Text('还没有食材', style: TextStyle(color: colors.muted))
+                        else
+                          for (final item in detail.ingredients)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      item.name,
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        color: colors.ink,
+                                      ),
+                                    ),
+                                  ),
+                                  Text(
+                                    item.amount.isEmpty ? '用量未填' : item.amount,
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      color: colors.muted,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                       ],
                     ),
                   ),
+                  const SizedBox(width: 20),
+                  SizedBox(
+                    width: 88,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SectionHeading('小料'),
+                        if (detail.garnishes.isEmpty)
+                          Text('未选', style: TextStyle(color: colors.muted))
+                        else
+                          for (final name in detail.garnishes)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: Text(
+                                name,
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  color: colors.ink,
+                                ),
+                              ),
+                            ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
               const SectionHeading('步骤'),
               if (detail.steps.isEmpty)
                 Text('还没有步骤', style: TextStyle(color: colors.muted))
@@ -203,25 +235,6 @@ class _DetailBody extends ConsumerWidget {
     if (!confirmed || !context.mounted) return;
     await ref.read(recipeRepositoryProvider).deleteRecipe(detail.recipe.id);
     if (context.mounted) Navigator.of(context).pop();
-  }
-}
-
-class _TagLabel extends StatelessWidget {
-  const _TagLabel(this.name);
-
-  final String name;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: colors.fill,
-        borderRadius: context.radii.chipAll,
-      ),
-      child: Text(name, style: TextStyle(fontSize: 13, color: colors.ink)),
-    );
   }
 }
 
