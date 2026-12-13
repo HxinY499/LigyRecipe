@@ -14,8 +14,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 ///   - `android/.../mipmap-*/ic_launcher[_<key>].png`（dark 落在无后缀上）
 ///   - `.Launcher<Key>` alias 名
 enum AppIconStyle {
-  /// 玫红底白标。默认桌面图标。
-  dark('dark', '玫红'),
+  /// 鼠尾草绿底，砧板、刀和食材。默认桌面图标。
+  dark('dark', '砧板'),
 
   /// 蓝底白标。品牌主色。
   blue('blue', '品牌蓝'),
