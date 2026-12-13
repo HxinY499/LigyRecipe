@@ -90,14 +90,14 @@ class AppColors extends ThemeExtension<AppColors> {
     return base;
   }
 
-  /// 浅色：暖米页底 + 暖白卡片，文字用偏棕的深墨色。
+  /// 浅色：白页底，卡片略暖，文字用偏棕的深墨色。
   static const light = AppColors(
     brightness: Brightness.light,
     ink: Color(0xFF2C221C),
     muted: Color(0xFF6F5E53),
     inactive: Color(0xFF9A887A),
     faint: Color(0xFFCDBBAE),
-    canvasBase: Color(0xFFF6F1EA),
+    canvasBase: Color(0xFFFFFFFF),
     surface: Color(0xFFFFFCF8),
     line: Color(0xFFE4D3C4),
     lineSoft: Color(0xFFF0E4D8),
@@ -671,7 +671,7 @@ ThemeData buildAppTheme({
       tertiary: colors.expense,
       surface: colors.surface,
     ),
-    scaffoldBackgroundColor: Colors.transparent,
+    scaffoldBackgroundColor: colors.canvas,
   );
   final text = base.textTheme;
   return base.copyWith(
@@ -904,7 +904,7 @@ ThemeData buildMaterialTheme(
   final base = foruiThemeFor(brightness, config).toApproximateMaterialTheme();
   final transitions = config.motion.pageTransitions;
   return base.copyWith(
-    scaffoldBackgroundColor: Colors.transparent,
+    scaffoldBackgroundColor: colors.canvas,
     extensions: [
       colors,
       AppRadius(scale: config.corner.scale),

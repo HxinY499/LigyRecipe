@@ -248,10 +248,7 @@ class AppChromeGlass extends StatelessWidget {
     //
     // 全透明底（记一笔页的图片背板）同样不参与插值：对 alpha 为 0 的颜色
     // 再乘一个系数，只会得到另一个全透明色。
-    final restingOnPaper = !scrim && base.a != 0 && translucency == 0;
-    final fill = restingOnPaper
-        ? Colors.transparent
-        : scrim || base.a == 0
+    final fill = scrim || base.a == 0
         ? base
         : base.withValues(
             alpha: base.a * (1 - (1 - _kGlassOpacity) * translucency),
@@ -692,7 +689,7 @@ class AppTopBar extends StatelessWidget {
     }
     return Material(
       // 页底仍然要解析：壁纸模式下它是透明的，壁纸从这里透上来。
-      color: backgroundColor ?? Colors.transparent,
+      color: backgroundColor ?? context.colors.canvas,
       child: page,
     );
   }
