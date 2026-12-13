@@ -96,6 +96,11 @@ void main() {
       scrollable: find.byType(Scrollable).last,
     );
 
+    await show('做过 1 次 · 15 分钟');
+    expect(find.text('做过 1 次 · 15 分钟'), findsOneWidget);
+    expect(find.text('想做'), findsNothing);
+    expect(find.text('常做'), findsNothing);
+    expect(find.text('做过'), findsNothing);
     await show('食材');
     expect(find.text('食材'), findsOneWidget);
     expect(find.text('鸡蛋'), findsOneWidget);

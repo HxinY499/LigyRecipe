@@ -31,7 +31,7 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
     final summaries = ref.watch(recipeSummariesProvider);
     final tags = ref.watch(tagsProvider);
     final filter = ref.watch(recipeFilterProvider);
-    final bottom = MediaQuery.paddingOf(context).bottom + 88;
+    final bottom = MediaQuery.paddingOf(context).bottom + 128;
     return AppPageHeader(
       title: '菜谱',
       slivers: [
@@ -41,11 +41,10 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
             children: [
               summaries.maybeWhen(
                 data: (rows) {
-                  final want = rows.where((row) => row.wantToCook).length;
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 16),
                     child: Text(
-                      '${rows.length} 道 · 想做 $want 道',
+                      '${rows.length} 道',
                       style: TextStyle(
                         fontSize: 14,
                         color: context.colors.muted,
@@ -64,9 +63,7 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
                       .copyWith(query: value);
                 },
               ),
-              const SizedBox(height: 20),
-              _StatusFilters(filter: filter),
-              const SizedBox(height: 4),
+              const SizedBox(height: 16),
               tags.maybeWhen(
                 data: (rows) => _TagFilters(tags: rows, filter: filter),
                 orElse: () => const SizedBox.shrink(),
@@ -108,54 +105,6 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _StatusFilters extends ConsumerWidget {
-  const _StatusFilters({required this.filter});
-
-  final RecipeFilter filter;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    void select(RecipeStatusFilter? status) {
-      ref.read(recipeFilterProvider.notifier).state = filter.copyWith(
-        status: status,
-        clearStatus: status == null,
-      );
-    }
-
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          FilterChipButton(
-            label: '全部',
-            strong: true,
-            selected: filter.status == null,
-            onTap: () => select(null),
-          ),
-          FilterChipButton(
-            label: '想做',
-            strong: true,
-            selected: filter.status == RecipeStatusFilter.want,
-            onTap: () => select(RecipeStatusFilter.want),
-          ),
-          FilterChipButton(
-            label: '常做',
-            strong: true,
-            selected: filter.status == RecipeStatusFilter.often,
-            onTap: () => select(RecipeStatusFilter.often),
-          ),
-          FilterChipButton(
-            label: '做过',
-            strong: true,
-            selected: filter.status == RecipeStatusFilter.cooked,
-            onTap: () => select(RecipeStatusFilter.cooked),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -212,58 +161,45 @@ class _RecipeCard extends ConsumerWidget {
             ),
           );
         },
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            AspectRatio(
-              aspectRatio: 4 / 3,
-              child: DishArtwork(
-                name: summary.name,
-                storage: storage,
-                imagePath: cover,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: context.radii.blockAll,
+                child: SizedBox(
+                  width: 84,
+                  height: 84,
+                  child: DishArtwork(
+                    name: summary.name,
+                    storage: storage,
+                    imagePath: cover,
+                  ),
+                ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    summary.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      height: 1.2,
-                      color: colors.ink,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  RecipeMeta(
-                    servings: summary.servings,
-                    durationMinutes: summary.durationMinutes,
-                    difficulty: summary.difficulty,
-                  ),
-                  if (summary.tags.isNotEmpty) ...[
-                    const SizedBox(height: 8),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text(
-                      summary.tags.map((tag) => tag.name).join(' · '),
-                      maxLines: 1,
+                      summary.name,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 13, color: colors.muted),
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        height: 1.2,
+                        color: colors.ink,
+                      ),
                     ),
+                    const SizedBox(height: 8),
+                    DifficultyStars(value: summary.difficulty, size: 18),
                   ],
-                  const SizedBox(height: 8),
-                  StatusText(
-                    wantToCook: summary.wantToCook,
-                    cookOften: summary.cookOften,
-                    hasCooked: summary.hasCooked,
-                  ),
-                ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

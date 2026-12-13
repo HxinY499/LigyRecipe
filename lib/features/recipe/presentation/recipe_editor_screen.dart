@@ -233,25 +233,6 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
                     onChanged: (value) =>
                         setState(() => _draft.difficulty = value),
                   ),
-                  const SizedBox(height: 12),
-                  _FlagRow(
-                    label: '想做',
-                    value: _draft.wantToCook,
-                    onChanged: (value) =>
-                        setState(() => _draft.wantToCook = value),
-                  ),
-                  _FlagRow(
-                    label: '常做',
-                    value: _draft.cookOften,
-                    onChanged: (value) =>
-                        setState(() => _draft.cookOften = value),
-                  ),
-                  _FlagRow(
-                    label: '做过',
-                    value: _draft.hasCooked,
-                    onChanged: (value) =>
-                        setState(() => _draft.hasCooked = value),
-                  ),
                   const SectionHeading('标签'),
                   _TagEditor(
                     selected: _draft.tagIds,
@@ -459,36 +440,6 @@ class _CoverPicker extends StatelessWidget {
         if (onClear != null)
           QuietAction(label: '移除照片', onTap: onClear, color: colors.muted),
       ],
-    );
-  }
-}
-
-class _FlagRow extends StatelessWidget {
-  const _FlagRow({
-    required this.label,
-    required this.value,
-    required this.onChanged,
-  });
-
-  final String label;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              label,
-              style: TextStyle(fontSize: 15, color: context.colors.ink),
-            ),
-          ),
-          AppSwitch(value: value, onChange: onChanged),
-        ],
-      ),
     );
   }
 }

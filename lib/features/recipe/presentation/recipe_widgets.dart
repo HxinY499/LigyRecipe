@@ -60,51 +60,21 @@ class PlatformBadge extends StatelessWidget {
   }
 }
 
-class StatusText extends StatelessWidget {
-  const StatusText({
-    super.key,
-    required this.wantToCook,
-    required this.cookOften,
-    required this.hasCooked,
-  });
-
-  final bool wantToCook;
-  final bool cookOften;
-  final bool hasCooked;
-
-  @override
-  Widget build(BuildContext context) {
-    final parts = <String>[
-      if (wantToCook) '想做',
-      if (cookOften) '常做',
-      if (hasCooked) '做过',
-    ];
-    return Text(
-      parts.isEmpty ? '未标记' : parts.join(' · '),
-      style: TextStyle(
-        fontSize: 13,
-        fontWeight: FontWeight.w500,
-        color: context.colors.muted,
-      ),
-    );
-  }
-}
-
-String recipeMetaLine({required int servings, required int durationMinutes}) {
-  return '$servings 人份 · ${formatRecipeDuration(durationMinutes)}';
+String recipeMetaLine({required int cookCount, required int durationMinutes}) {
+  return '做过 $cookCount 次 · ${formatRecipeDuration(durationMinutes)}';
 }
 
 class RecipeMeta extends StatelessWidget {
   const RecipeMeta({
     super.key,
-    required this.servings,
+    required this.cookCount,
     required this.durationMinutes,
     required this.difficulty,
     this.fontSize = 13,
     this.starSize = 15,
   });
 
-  final int servings;
+  final int cookCount;
   final int durationMinutes;
   final int difficulty;
   final double fontSize;
@@ -117,7 +87,7 @@ class RecipeMeta extends StatelessWidget {
         Flexible(
           child: Text(
             recipeMetaLine(
-              servings: servings,
+              cookCount: cookCount,
               durationMinutes: durationMinutes,
             ),
             maxLines: 1,

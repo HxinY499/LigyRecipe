@@ -111,39 +111,11 @@ class _DetailBody extends ConsumerWidget {
               ),
               const SizedBox(height: 6),
               RecipeMeta(
-                servings: recipe.servings,
+                cookCount: detail.logs.length,
                 durationMinutes: recipe.durationMinutes,
                 difficulty: recipe.difficulty,
                 fontSize: 14,
                 starSize: 18,
-              ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  _StatusToggle(
-                    label: '想做',
-                    selected: recipe.wantToCook,
-                    onTap: () => ref
-                        .read(recipeRepositoryProvider)
-                        .setStatus(recipe.id, wantToCook: !recipe.wantToCook),
-                  ),
-                  _StatusToggle(
-                    label: '常做',
-                    selected: recipe.cookOften,
-                    onTap: () => ref
-                        .read(recipeRepositoryProvider)
-                        .setStatus(recipe.id, cookOften: !recipe.cookOften),
-                  ),
-                  _StatusToggle(
-                    label: '做过',
-                    selected: recipe.hasCooked,
-                    onTap: () => ref
-                        .read(recipeRepositoryProvider)
-                        .setStatus(recipe.id, hasCooked: !recipe.hasCooked),
-                  ),
-                ],
               ),
               if (detail.tags.isNotEmpty) ...[
                 const SizedBox(height: 12),
@@ -250,23 +222,6 @@ class _TagLabel extends StatelessWidget {
       ),
       child: Text(name, style: TextStyle(fontSize: 13, color: colors.ink)),
     );
-  }
-}
-
-class _StatusToggle extends StatelessWidget {
-  const _StatusToggle({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return FilterChipButton(label: label, selected: selected, onTap: onTap);
   }
 }
 
