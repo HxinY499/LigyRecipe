@@ -113,9 +113,17 @@ class _DetailBody extends ConsumerWidget {
               RecipeMeta(
                 cookCount: detail.logs.length,
                 durationMinutes: recipe.durationMinutes,
-                difficulty: recipe.difficulty,
                 fontSize: 14,
-                starSize: 18,
+              ),
+              LabeledStars(
+                caption: '简易程度',
+                value: recipe.difficulty,
+                starCount: difficultyStarCount,
+              ),
+              LabeledStars(
+                caption: '美味程度',
+                value: recipe.taste,
+                starCount: tasteStarCount,
               ),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -301,7 +309,7 @@ class _StepTile extends ConsumerWidget {
                     ),
                   ),
                 ],
-                if (timer != null)
+                if (timer != null && timer > 0)
                   QuietAction(
                     label: '计时 $timer 分钟',
                     icon: FLucideIcons.timer,

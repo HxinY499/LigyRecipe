@@ -73,6 +73,28 @@ class $RecipesTable extends Recipes with TableInfo<$RecipesTable, RecipeRow> {
     requiredDuringInsert: false,
     defaultValue: const Constant(3),
   );
+  static const VerificationMeta _categoryMeta = const VerificationMeta(
+    'category',
+  );
+  @override
+  late final GeneratedColumn<String> category = GeneratedColumn<String>(
+    'category',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('other'),
+  );
+  static const VerificationMeta _tasteMeta = const VerificationMeta('taste');
+  @override
+  late final GeneratedColumn<int> taste = GeneratedColumn<int>(
+    'taste',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(2),
+  );
   static const VerificationMeta _wantToCookMeta = const VerificationMeta(
     'wantToCook',
   );
@@ -148,6 +170,8 @@ class $RecipesTable extends Recipes with TableInfo<$RecipesTable, RecipeRow> {
     servings,
     durationMinutes,
     difficulty,
+    category,
+    taste,
     wantToCook,
     cookOften,
     hasCooked,
@@ -204,6 +228,18 @@ class $RecipesTable extends Recipes with TableInfo<$RecipesTable, RecipeRow> {
       context.handle(
         _difficultyMeta,
         difficulty.isAcceptableOrUnknown(data['difficulty']!, _difficultyMeta),
+      );
+    }
+    if (data.containsKey('category')) {
+      context.handle(
+        _categoryMeta,
+        category.isAcceptableOrUnknown(data['category']!, _categoryMeta),
+      );
+    }
+    if (data.containsKey('taste')) {
+      context.handle(
+        _tasteMeta,
+        taste.isAcceptableOrUnknown(data['taste']!, _tasteMeta),
       );
     }
     if (data.containsKey('want_to_cook')) {
@@ -276,6 +312,14 @@ class $RecipesTable extends Recipes with TableInfo<$RecipesTable, RecipeRow> {
         DriftSqlType.int,
         data['${effectivePrefix}difficulty'],
       )!,
+      category: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category'],
+      )!,
+      taste: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}taste'],
+      )!,
       wantToCook: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}want_to_cook'],
@@ -312,6 +356,8 @@ class RecipeRow extends DataClass implements Insertable<RecipeRow> {
   final int servings;
   final int durationMinutes;
   final int difficulty;
+  final String category;
+  final int taste;
   final bool wantToCook;
   final bool cookOften;
   final bool hasCooked;
@@ -324,6 +370,8 @@ class RecipeRow extends DataClass implements Insertable<RecipeRow> {
     required this.servings,
     required this.durationMinutes,
     required this.difficulty,
+    required this.category,
+    required this.taste,
     required this.wantToCook,
     required this.cookOften,
     required this.hasCooked,
@@ -341,6 +389,8 @@ class RecipeRow extends DataClass implements Insertable<RecipeRow> {
     map['servings'] = Variable<int>(servings);
     map['duration_minutes'] = Variable<int>(durationMinutes);
     map['difficulty'] = Variable<int>(difficulty);
+    map['category'] = Variable<String>(category);
+    map['taste'] = Variable<int>(taste);
     map['want_to_cook'] = Variable<bool>(wantToCook);
     map['cook_often'] = Variable<bool>(cookOften);
     map['has_cooked'] = Variable<bool>(hasCooked);
@@ -359,6 +409,8 @@ class RecipeRow extends DataClass implements Insertable<RecipeRow> {
       servings: Value(servings),
       durationMinutes: Value(durationMinutes),
       difficulty: Value(difficulty),
+      category: Value(category),
+      taste: Value(taste),
       wantToCook: Value(wantToCook),
       cookOften: Value(cookOften),
       hasCooked: Value(hasCooked),
@@ -379,6 +431,8 @@ class RecipeRow extends DataClass implements Insertable<RecipeRow> {
       servings: serializer.fromJson<int>(json['servings']),
       durationMinutes: serializer.fromJson<int>(json['durationMinutes']),
       difficulty: serializer.fromJson<int>(json['difficulty']),
+      category: serializer.fromJson<String>(json['category']),
+      taste: serializer.fromJson<int>(json['taste']),
       wantToCook: serializer.fromJson<bool>(json['wantToCook']),
       cookOften: serializer.fromJson<bool>(json['cookOften']),
       hasCooked: serializer.fromJson<bool>(json['hasCooked']),
@@ -396,6 +450,8 @@ class RecipeRow extends DataClass implements Insertable<RecipeRow> {
       'servings': serializer.toJson<int>(servings),
       'durationMinutes': serializer.toJson<int>(durationMinutes),
       'difficulty': serializer.toJson<int>(difficulty),
+      'category': serializer.toJson<String>(category),
+      'taste': serializer.toJson<int>(taste),
       'wantToCook': serializer.toJson<bool>(wantToCook),
       'cookOften': serializer.toJson<bool>(cookOften),
       'hasCooked': serializer.toJson<bool>(hasCooked),
@@ -411,6 +467,8 @@ class RecipeRow extends DataClass implements Insertable<RecipeRow> {
     int? servings,
     int? durationMinutes,
     int? difficulty,
+    String? category,
+    int? taste,
     bool? wantToCook,
     bool? cookOften,
     bool? hasCooked,
@@ -423,6 +481,8 @@ class RecipeRow extends DataClass implements Insertable<RecipeRow> {
     servings: servings ?? this.servings,
     durationMinutes: durationMinutes ?? this.durationMinutes,
     difficulty: difficulty ?? this.difficulty,
+    category: category ?? this.category,
+    taste: taste ?? this.taste,
     wantToCook: wantToCook ?? this.wantToCook,
     cookOften: cookOften ?? this.cookOften,
     hasCooked: hasCooked ?? this.hasCooked,
@@ -441,6 +501,8 @@ class RecipeRow extends DataClass implements Insertable<RecipeRow> {
       difficulty: data.difficulty.present
           ? data.difficulty.value
           : this.difficulty,
+      category: data.category.present ? data.category.value : this.category,
+      taste: data.taste.present ? data.taste.value : this.taste,
       wantToCook: data.wantToCook.present
           ? data.wantToCook.value
           : this.wantToCook,
@@ -460,6 +522,8 @@ class RecipeRow extends DataClass implements Insertable<RecipeRow> {
           ..write('servings: $servings, ')
           ..write('durationMinutes: $durationMinutes, ')
           ..write('difficulty: $difficulty, ')
+          ..write('category: $category, ')
+          ..write('taste: $taste, ')
           ..write('wantToCook: $wantToCook, ')
           ..write('cookOften: $cookOften, ')
           ..write('hasCooked: $hasCooked, ')
@@ -477,6 +541,8 @@ class RecipeRow extends DataClass implements Insertable<RecipeRow> {
     servings,
     durationMinutes,
     difficulty,
+    category,
+    taste,
     wantToCook,
     cookOften,
     hasCooked,
@@ -493,6 +559,8 @@ class RecipeRow extends DataClass implements Insertable<RecipeRow> {
           other.servings == this.servings &&
           other.durationMinutes == this.durationMinutes &&
           other.difficulty == this.difficulty &&
+          other.category == this.category &&
+          other.taste == this.taste &&
           other.wantToCook == this.wantToCook &&
           other.cookOften == this.cookOften &&
           other.hasCooked == this.hasCooked &&
@@ -507,6 +575,8 @@ class RecipesCompanion extends UpdateCompanion<RecipeRow> {
   final Value<int> servings;
   final Value<int> durationMinutes;
   final Value<int> difficulty;
+  final Value<String> category;
+  final Value<int> taste;
   final Value<bool> wantToCook;
   final Value<bool> cookOften;
   final Value<bool> hasCooked;
@@ -520,6 +590,8 @@ class RecipesCompanion extends UpdateCompanion<RecipeRow> {
     this.servings = const Value.absent(),
     this.durationMinutes = const Value.absent(),
     this.difficulty = const Value.absent(),
+    this.category = const Value.absent(),
+    this.taste = const Value.absent(),
     this.wantToCook = const Value.absent(),
     this.cookOften = const Value.absent(),
     this.hasCooked = const Value.absent(),
@@ -534,6 +606,8 @@ class RecipesCompanion extends UpdateCompanion<RecipeRow> {
     this.servings = const Value.absent(),
     this.durationMinutes = const Value.absent(),
     this.difficulty = const Value.absent(),
+    this.category = const Value.absent(),
+    this.taste = const Value.absent(),
     this.wantToCook = const Value.absent(),
     this.cookOften = const Value.absent(),
     this.hasCooked = const Value.absent(),
@@ -551,6 +625,8 @@ class RecipesCompanion extends UpdateCompanion<RecipeRow> {
     Expression<int>? servings,
     Expression<int>? durationMinutes,
     Expression<int>? difficulty,
+    Expression<String>? category,
+    Expression<int>? taste,
     Expression<bool>? wantToCook,
     Expression<bool>? cookOften,
     Expression<bool>? hasCooked,
@@ -565,6 +641,8 @@ class RecipesCompanion extends UpdateCompanion<RecipeRow> {
       if (servings != null) 'servings': servings,
       if (durationMinutes != null) 'duration_minutes': durationMinutes,
       if (difficulty != null) 'difficulty': difficulty,
+      if (category != null) 'category': category,
+      if (taste != null) 'taste': taste,
       if (wantToCook != null) 'want_to_cook': wantToCook,
       if (cookOften != null) 'cook_often': cookOften,
       if (hasCooked != null) 'has_cooked': hasCooked,
@@ -581,6 +659,8 @@ class RecipesCompanion extends UpdateCompanion<RecipeRow> {
     Value<int>? servings,
     Value<int>? durationMinutes,
     Value<int>? difficulty,
+    Value<String>? category,
+    Value<int>? taste,
     Value<bool>? wantToCook,
     Value<bool>? cookOften,
     Value<bool>? hasCooked,
@@ -595,6 +675,8 @@ class RecipesCompanion extends UpdateCompanion<RecipeRow> {
       servings: servings ?? this.servings,
       durationMinutes: durationMinutes ?? this.durationMinutes,
       difficulty: difficulty ?? this.difficulty,
+      category: category ?? this.category,
+      taste: taste ?? this.taste,
       wantToCook: wantToCook ?? this.wantToCook,
       cookOften: cookOften ?? this.cookOften,
       hasCooked: hasCooked ?? this.hasCooked,
@@ -624,6 +706,12 @@ class RecipesCompanion extends UpdateCompanion<RecipeRow> {
     }
     if (difficulty.present) {
       map['difficulty'] = Variable<int>(difficulty.value);
+    }
+    if (category.present) {
+      map['category'] = Variable<String>(category.value);
+    }
+    if (taste.present) {
+      map['taste'] = Variable<int>(taste.value);
     }
     if (wantToCook.present) {
       map['want_to_cook'] = Variable<bool>(wantToCook.value);
@@ -655,6 +743,8 @@ class RecipesCompanion extends UpdateCompanion<RecipeRow> {
           ..write('servings: $servings, ')
           ..write('durationMinutes: $durationMinutes, ')
           ..write('difficulty: $difficulty, ')
+          ..write('category: $category, ')
+          ..write('taste: $taste, ')
           ..write('wantToCook: $wantToCook, ')
           ..write('cookOften: $cookOften, ')
           ..write('hasCooked: $hasCooked, ')
@@ -965,6 +1055,315 @@ class RecipeGarnishesCompanion extends UpdateCompanion<GarnishRow> {
   @override
   String toString() {
     return (StringBuffer('RecipeGarnishesCompanion(')
+          ..write('id: $id, ')
+          ..write('recipeId: $recipeId, ')
+          ..write('name: $name, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $RecipeLabelsTable extends RecipeLabels
+    with TableInfo<$RecipeLabelsTable, RecipeLabelRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RecipeLabelsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _recipeIdMeta = const VerificationMeta(
+    'recipeId',
+  );
+  @override
+  late final GeneratedColumn<String> recipeId = GeneratedColumn<String>(
+    'recipe_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES recipes (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, recipeId, name, sortOrder];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'recipe_labels';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RecipeLabelRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('recipe_id')) {
+      context.handle(
+        _recipeIdMeta,
+        recipeId.isAcceptableOrUnknown(data['recipe_id']!, _recipeIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_recipeIdMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  RecipeLabelRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RecipeLabelRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      recipeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}recipe_id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+    );
+  }
+
+  @override
+  $RecipeLabelsTable createAlias(String alias) {
+    return $RecipeLabelsTable(attachedDatabase, alias);
+  }
+}
+
+class RecipeLabelRow extends DataClass implements Insertable<RecipeLabelRow> {
+  final String id;
+  final String recipeId;
+  final String name;
+  final int sortOrder;
+  const RecipeLabelRow({
+    required this.id,
+    required this.recipeId,
+    required this.name,
+    required this.sortOrder,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['recipe_id'] = Variable<String>(recipeId);
+    map['name'] = Variable<String>(name);
+    map['sort_order'] = Variable<int>(sortOrder);
+    return map;
+  }
+
+  RecipeLabelsCompanion toCompanion(bool nullToAbsent) {
+    return RecipeLabelsCompanion(
+      id: Value(id),
+      recipeId: Value(recipeId),
+      name: Value(name),
+      sortOrder: Value(sortOrder),
+    );
+  }
+
+  factory RecipeLabelRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RecipeLabelRow(
+      id: serializer.fromJson<String>(json['id']),
+      recipeId: serializer.fromJson<String>(json['recipeId']),
+      name: serializer.fromJson<String>(json['name']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'recipeId': serializer.toJson<String>(recipeId),
+      'name': serializer.toJson<String>(name),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+    };
+  }
+
+  RecipeLabelRow copyWith({
+    String? id,
+    String? recipeId,
+    String? name,
+    int? sortOrder,
+  }) => RecipeLabelRow(
+    id: id ?? this.id,
+    recipeId: recipeId ?? this.recipeId,
+    name: name ?? this.name,
+    sortOrder: sortOrder ?? this.sortOrder,
+  );
+  RecipeLabelRow copyWithCompanion(RecipeLabelsCompanion data) {
+    return RecipeLabelRow(
+      id: data.id.present ? data.id.value : this.id,
+      recipeId: data.recipeId.present ? data.recipeId.value : this.recipeId,
+      name: data.name.present ? data.name.value : this.name,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RecipeLabelRow(')
+          ..write('id: $id, ')
+          ..write('recipeId: $recipeId, ')
+          ..write('name: $name, ')
+          ..write('sortOrder: $sortOrder')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, recipeId, name, sortOrder);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RecipeLabelRow &&
+          other.id == this.id &&
+          other.recipeId == this.recipeId &&
+          other.name == this.name &&
+          other.sortOrder == this.sortOrder);
+}
+
+class RecipeLabelsCompanion extends UpdateCompanion<RecipeLabelRow> {
+  final Value<String> id;
+  final Value<String> recipeId;
+  final Value<String> name;
+  final Value<int> sortOrder;
+  final Value<int> rowid;
+  const RecipeLabelsCompanion({
+    this.id = const Value.absent(),
+    this.recipeId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  RecipeLabelsCompanion.insert({
+    required String id,
+    required String recipeId,
+    required String name,
+    this.sortOrder = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       recipeId = Value(recipeId),
+       name = Value(name);
+  static Insertable<RecipeLabelRow> custom({
+    Expression<String>? id,
+    Expression<String>? recipeId,
+    Expression<String>? name,
+    Expression<int>? sortOrder,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (recipeId != null) 'recipe_id': recipeId,
+      if (name != null) 'name': name,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  RecipeLabelsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? recipeId,
+    Value<String>? name,
+    Value<int>? sortOrder,
+    Value<int>? rowid,
+  }) {
+    return RecipeLabelsCompanion(
+      id: id ?? this.id,
+      recipeId: recipeId ?? this.recipeId,
+      name: name ?? this.name,
+      sortOrder: sortOrder ?? this.sortOrder,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (recipeId.present) {
+      map['recipe_id'] = Variable<String>(recipeId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RecipeLabelsCompanion(')
           ..write('id: $id, ')
           ..write('recipeId: $recipeId, ')
           ..write('name: $name, ')
@@ -3517,6 +3916,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $RecipeGarnishesTable recipeGarnishes = $RecipeGarnishesTable(
     this,
   );
+  late final $RecipeLabelsTable recipeLabels = $RecipeLabelsTable(this);
   late final $IngredientsTable ingredients = $IngredientsTable(this);
   late final $StepsTable steps = $StepsTable(this);
   late final $TagsTable tags = $TagsTable(this);
@@ -3531,6 +3931,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     recipes,
     recipeGarnishes,
+    recipeLabels,
     ingredients,
     steps,
     tags,
@@ -3547,6 +3948,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('recipe_garnishes', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'recipes',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('recipe_labels', kind: UpdateKind.delete)],
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
@@ -3608,6 +4016,8 @@ typedef $$RecipesTableCreateCompanionBuilder =
       Value<int> servings,
       Value<int> durationMinutes,
       Value<int> difficulty,
+      Value<String> category,
+      Value<int> taste,
       Value<bool> wantToCook,
       Value<bool> cookOften,
       Value<bool> hasCooked,
@@ -3623,6 +4033,8 @@ typedef $$RecipesTableUpdateCompanionBuilder =
       Value<int> servings,
       Value<int> durationMinutes,
       Value<int> difficulty,
+      Value<String> category,
+      Value<int> taste,
       Value<bool> wantToCook,
       Value<bool> cookOften,
       Value<bool> hasCooked,
@@ -3650,6 +4062,24 @@ final class $$RecipesTableReferences
     final cache = $_typedResult.readTableOrNull(
       _recipeGarnishesRefsTable($_db),
     );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$RecipeLabelsTable, List<RecipeLabelRow>>
+  _recipeLabelsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.recipeLabels,
+    aliasName: 'recipes__id__recipe_labels__recipe_id',
+  );
+
+  $$RecipeLabelsTableProcessedTableManager get recipeLabelsRefs {
+    final manager = $$RecipeLabelsTableTableManager(
+      $_db,
+      $_db.recipeLabels,
+    ).filter((f) => f.recipeId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_recipeLabelsRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -3786,6 +4216,16 @@ class $$RecipesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get taste => $composableBuilder(
+    column: $table.taste,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<bool> get wantToCook => $composableBuilder(
     column: $table.wantToCook,
     builder: (column) => ColumnFilters(column),
@@ -3827,6 +4267,31 @@ class $$RecipesTableFilterComposer
           }) => $$RecipeGarnishesTableFilterComposer(
             $db: $db,
             $table: $db.recipeGarnishes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> recipeLabelsRefs(
+    Expression<bool> Function($$RecipeLabelsTableFilterComposer f) f,
+  ) {
+    final $$RecipeLabelsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.recipeLabels,
+      getReferencedColumn: (t) => t.recipeId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RecipeLabelsTableFilterComposer(
+            $db: $db,
+            $table: $db.recipeLabels,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -4001,6 +4466,16 @@ class $$RecipesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get taste => $composableBuilder(
+    column: $table.taste,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get wantToCook => $composableBuilder(
     column: $table.wantToCook,
     builder: (column) => ColumnOrderings(column),
@@ -4058,6 +4533,12 @@ class $$RecipesTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => column);
+
+  GeneratedColumn<int> get taste =>
+      $composableBuilder(column: $table.taste, builder: (column) => column);
+
   GeneratedColumn<bool> get wantToCook => $composableBuilder(
     column: $table.wantToCook,
     builder: (column) => column,
@@ -4091,6 +4572,31 @@ class $$RecipesTableAnnotationComposer
           }) => $$RecipeGarnishesTableAnnotationComposer(
             $db: $db,
             $table: $db.recipeGarnishes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> recipeLabelsRefs<T extends Object>(
+    Expression<T> Function($$RecipeLabelsTableAnnotationComposer a) f,
+  ) {
+    final $$RecipeLabelsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.recipeLabels,
+      getReferencedColumn: (t) => t.recipeId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RecipeLabelsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.recipeLabels,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -4241,6 +4747,7 @@ class $$RecipesTableTableManager
           RecipeRow,
           PrefetchHooks Function({
             bool recipeGarnishesRefs,
+            bool recipeLabelsRefs,
             bool ingredientsRefs,
             bool stepsRefs,
             bool recipeTagsRefs,
@@ -4267,6 +4774,8 @@ class $$RecipesTableTableManager
                 Value<int> servings = const Value.absent(),
                 Value<int> durationMinutes = const Value.absent(),
                 Value<int> difficulty = const Value.absent(),
+                Value<String> category = const Value.absent(),
+                Value<int> taste = const Value.absent(),
                 Value<bool> wantToCook = const Value.absent(),
                 Value<bool> cookOften = const Value.absent(),
                 Value<bool> hasCooked = const Value.absent(),
@@ -4280,6 +4789,8 @@ class $$RecipesTableTableManager
                 servings: servings,
                 durationMinutes: durationMinutes,
                 difficulty: difficulty,
+                category: category,
+                taste: taste,
                 wantToCook: wantToCook,
                 cookOften: cookOften,
                 hasCooked: hasCooked,
@@ -4295,6 +4806,8 @@ class $$RecipesTableTableManager
                 Value<int> servings = const Value.absent(),
                 Value<int> durationMinutes = const Value.absent(),
                 Value<int> difficulty = const Value.absent(),
+                Value<String> category = const Value.absent(),
+                Value<int> taste = const Value.absent(),
                 Value<bool> wantToCook = const Value.absent(),
                 Value<bool> cookOften = const Value.absent(),
                 Value<bool> hasCooked = const Value.absent(),
@@ -4308,6 +4821,8 @@ class $$RecipesTableTableManager
                 servings: servings,
                 durationMinutes: durationMinutes,
                 difficulty: difficulty,
+                category: category,
+                taste: taste,
                 wantToCook: wantToCook,
                 cookOften: cookOften,
                 hasCooked: hasCooked,
@@ -4326,6 +4841,7 @@ class $$RecipesTableTableManager
           prefetchHooksCallback:
               ({
                 recipeGarnishesRefs = false,
+                recipeLabelsRefs = false,
                 ingredientsRefs = false,
                 stepsRefs = false,
                 recipeTagsRefs = false,
@@ -4336,6 +4852,7 @@ class $$RecipesTableTableManager
                   db: db,
                   explicitlyWatchedTables: [
                     if (recipeGarnishesRefs) db.recipeGarnishes,
+                    if (recipeLabelsRefs) db.recipeLabels,
                     if (ingredientsRefs) db.ingredients,
                     if (stepsRefs) db.steps,
                     if (recipeTagsRefs) db.recipeTags,
@@ -4361,6 +4878,26 @@ class $$RecipesTableTableManager
                                 table,
                                 p0,
                               ).recipeGarnishesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'recipe_id',
+                          typedResults: items,
+                        ),
+                      if (recipeLabelsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          RecipeRow,
+                          $RecipesTable,
+                          RecipeLabelRow,
+                          $RecipeLabelsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$RecipesTableReferences
+                              ._recipeLabelsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$RecipesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).recipeLabelsRefs,
                           currentColumn: 'id',
                           referencedColumn: 'recipe_id',
                           typedResults: items,
@@ -4483,6 +5020,7 @@ typedef $$RecipesTableProcessedTableManager =
       RecipeRow,
       PrefetchHooks Function({
         bool recipeGarnishesRefs,
+        bool recipeLabelsRefs,
         bool ingredientsRefs,
         bool stepsRefs,
         bool recipeTagsRefs,
@@ -4794,6 +5332,304 @@ typedef $$RecipeGarnishesTableProcessedTableManager =
       $$RecipeGarnishesTableUpdateCompanionBuilder,
       (GarnishRow, $$RecipeGarnishesTableReferences),
       GarnishRow,
+      PrefetchHooks Function({bool recipeId})
+    >;
+typedef $$RecipeLabelsTableCreateCompanionBuilder =
+    RecipeLabelsCompanion Function({
+      required String id,
+      required String recipeId,
+      required String name,
+      Value<int> sortOrder,
+      Value<int> rowid,
+    });
+typedef $$RecipeLabelsTableUpdateCompanionBuilder =
+    RecipeLabelsCompanion Function({
+      Value<String> id,
+      Value<String> recipeId,
+      Value<String> name,
+      Value<int> sortOrder,
+      Value<int> rowid,
+    });
+
+final class $$RecipeLabelsTableReferences
+    extends BaseReferences<_$AppDatabase, $RecipeLabelsTable, RecipeLabelRow> {
+  $$RecipeLabelsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $RecipesTable _recipeIdTable(_$AppDatabase db) =>
+      db.recipes.createAlias('recipe_labels__recipe_id__recipes__id');
+
+  $$RecipesTableProcessedTableManager get recipeId {
+    final $_column = $_itemColumn<String>('recipe_id')!;
+
+    final manager = $$RecipesTableTableManager(
+      $_db,
+      $_db.recipes,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_recipeIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$RecipeLabelsTableFilterComposer
+    extends Composer<_$AppDatabase, $RecipeLabelsTable> {
+  $$RecipeLabelsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$RecipesTableFilterComposer get recipeId {
+    final $$RecipesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.recipeId,
+      referencedTable: $db.recipes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RecipesTableFilterComposer(
+            $db: $db,
+            $table: $db.recipes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RecipeLabelsTableOrderingComposer
+    extends Composer<_$AppDatabase, $RecipeLabelsTable> {
+  $$RecipeLabelsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$RecipesTableOrderingComposer get recipeId {
+    final $$RecipesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.recipeId,
+      referencedTable: $db.recipes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RecipesTableOrderingComposer(
+            $db: $db,
+            $table: $db.recipes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RecipeLabelsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $RecipeLabelsTable> {
+  $$RecipeLabelsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  $$RecipesTableAnnotationComposer get recipeId {
+    final $$RecipesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.recipeId,
+      referencedTable: $db.recipes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RecipesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.recipes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RecipeLabelsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $RecipeLabelsTable,
+          RecipeLabelRow,
+          $$RecipeLabelsTableFilterComposer,
+          $$RecipeLabelsTableOrderingComposer,
+          $$RecipeLabelsTableAnnotationComposer,
+          $$RecipeLabelsTableCreateCompanionBuilder,
+          $$RecipeLabelsTableUpdateCompanionBuilder,
+          (RecipeLabelRow, $$RecipeLabelsTableReferences),
+          RecipeLabelRow,
+          PrefetchHooks Function({bool recipeId})
+        > {
+  $$RecipeLabelsTableTableManager(_$AppDatabase db, $RecipeLabelsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RecipeLabelsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RecipeLabelsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$RecipeLabelsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> recipeId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RecipeLabelsCompanion(
+                id: id,
+                recipeId: recipeId,
+                name: name,
+                sortOrder: sortOrder,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String recipeId,
+                required String name,
+                Value<int> sortOrder = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RecipeLabelsCompanion.insert(
+                id: id,
+                recipeId: recipeId,
+                name: name,
+                sortOrder: sortOrder,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$RecipeLabelsTable, RecipeLabelRow>(table),
+                  $$RecipeLabelsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({recipeId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (recipeId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.recipeId,
+                                referencedTable: $$RecipeLabelsTableReferences
+                                    ._recipeIdTable(db),
+                                referencedColumn: $$RecipeLabelsTableReferences
+                                    ._recipeIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$RecipeLabelsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RecipeLabelsTable,
+      RecipeLabelRow,
+      $$RecipeLabelsTableFilterComposer,
+      $$RecipeLabelsTableOrderingComposer,
+      $$RecipeLabelsTableAnnotationComposer,
+      $$RecipeLabelsTableCreateCompanionBuilder,
+      $$RecipeLabelsTableUpdateCompanionBuilder,
+      (RecipeLabelRow, $$RecipeLabelsTableReferences),
+      RecipeLabelRow,
       PrefetchHooks Function({bool recipeId})
     >;
 typedef $$IngredientsTableCreateCompanionBuilder =
@@ -7193,6 +8029,8 @@ class $AppDatabaseManager {
       $$RecipesTableTableManager(_db, _db.recipes);
   $$RecipeGarnishesTableTableManager get recipeGarnishes =>
       $$RecipeGarnishesTableTableManager(_db, _db.recipeGarnishes);
+  $$RecipeLabelsTableTableManager get recipeLabels =>
+      $$RecipeLabelsTableTableManager(_db, _db.recipeLabels);
   $$IngredientsTableTableManager get ingredients =>
       $$IngredientsTableTableManager(_db, _db.ingredients);
   $$StepsTableTableManager get steps =>

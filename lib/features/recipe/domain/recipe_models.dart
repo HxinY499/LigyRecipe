@@ -10,32 +10,65 @@ int difficultyStars(int value) {
   return value;
 }
 
-enum RecipeStatusFilter { want, often, cooked }
+enum RecipeCategory {
+  meat('meat', '荤菜'),
+  vegetable('vegetable', '素菜'),
+  noodle('noodle', '面食'),
+  dessert('dessert', '甜品'),
+  other('other', '其他');
+
+  const RecipeCategory(this.value, this.label);
+
+  final String value;
+  final String label;
+
+  static RecipeCategory fromValue(String? value) =>
+      RecipeCategory.values.where((item) => item.value == value).firstOrNull ??
+      RecipeCategory.other;
+}
+
+int tasteStars(int value) {
+  if (value < 1) return 1;
+  if (value > tasteStarCount) return tasteStarCount;
+  return value;
+}
 
 const commonGarnishes = ['蒜泥', '葱花', '小米辣', '大葱'];
+
+const presetLabels = ['腌制', '高压锅'];
+
+const tasteStarCount = 3;
+
+const defaultTasteStars = 2;
 
 const tastinessLabels = {1: '不太好吃', 2: '一般', 3: '还行', 4: '好吃', 5: '特别好吃'};
 
 String tastinessLabel(int value) => tastinessLabels[value] ?? '$value';
 
+enum RecipeStatusFilter { want, often, cooked }
+
 class RecipeFilter {
-  const RecipeFilter({this.query = '', this.status, this.tagId});
+  const RecipeFilter({this.query = '', this.status, this.tagId, this.category});
 
   final String query;
   final RecipeStatusFilter? status;
   final String? tagId;
+  final String? category;
 
   RecipeFilter copyWith({
     String? query,
     RecipeStatusFilter? status,
     String? tagId,
+    String? category,
     bool clearStatus = false,
     bool clearTag = false,
+    bool clearCategory = false,
   }) {
     return RecipeFilter(
       query: query ?? this.query,
       status: clearStatus ? null : (status ?? this.status),
       tagId: clearTag ? null : (tagId ?? this.tagId),
+      category: clearCategory ? null : (category ?? this.category),
     );
   }
 }
@@ -48,10 +81,13 @@ class RecipeSummary {
     required this.servings,
     required this.durationMinutes,
     required this.difficulty,
+    required this.taste,
+    required this.category,
     required this.wantToCook,
     required this.cookOften,
     required this.hasCooked,
     required this.tags,
+    required this.labels,
     required this.ingredientNames,
     required this.updatedAt,
   });
@@ -62,10 +98,13 @@ class RecipeSummary {
   final int servings;
   final int durationMinutes;
   final int difficulty;
+  final int taste;
+  final String category;
   final bool wantToCook;
   final bool cookOften;
   final bool hasCooked;
   final List<TagRow> tags;
+  final List<String> labels;
   final List<String> ingredientNames;
   final int updatedAt;
 }
@@ -80,6 +119,9 @@ bool recipeMatches(RecipeSummary summary, RecipeFilter filter) {
       if (!summary.hasCooked) return false;
     case null:
       break;
+  }
+  if (filter.category != null && summary.category != filter.category) {
+    return false;
   }
   if (filter.tagId != null &&
       !summary.tags.any((tag) => tag.id == filter.tagId)) {
@@ -107,6 +149,7 @@ class RecipeDetail {
     required this.ingredients,
     required this.steps,
     required this.tags,
+    required this.labels,
     required this.garnishes,
     required this.sources,
     required this.logs,
@@ -116,6 +159,7 @@ class RecipeDetail {
   final List<IngredientRow> ingredients;
   final List<StepRow> steps;
   final List<TagRow> tags;
+  final List<String> labels;
   final List<String> garnishes;
   final List<RecipeSourceRow> sources;
   final List<CookLogView> logs;
@@ -165,15 +209,19 @@ class RecipeDraft {
     this.servings = 2,
     this.durationMinutes = 0,
     this.difficulty = defaultDifficultyStars,
+    this.taste = defaultTasteStars,
+    this.category = 'other',
     this.wantToCook = false,
     this.cookOften = false,
     this.hasCooked = false,
     List<String>? tagIds,
+    List<String>? labels,
     List<String>? garnishes,
     List<IngredientDraft>? ingredients,
     List<StepDraft>? steps,
     List<SourceDraft>? sources,
   }) : tagIds = tagIds ?? <String>[],
+       labels = labels ?? <String>[],
        garnishes = garnishes ?? <String>[],
        ingredients = ingredients ?? <IngredientDraft>[],
        steps = steps ?? <StepDraft>[],
@@ -185,10 +233,13 @@ class RecipeDraft {
   int servings;
   int durationMinutes;
   int difficulty;
+  int taste;
+  String category;
   bool wantToCook;
   bool cookOften;
   bool hasCooked;
   final List<String> tagIds;
+  final List<String> labels;
   final List<String> garnishes;
   final List<IngredientDraft> ingredients;
   final List<StepDraft> steps;
@@ -203,10 +254,13 @@ class RecipeDraft {
       servings: recipe.servings,
       durationMinutes: recipe.durationMinutes,
       difficulty: recipe.difficulty,
+      taste: recipe.taste,
+      category: recipe.category,
       wantToCook: recipe.wantToCook,
       cookOften: recipe.cookOften,
       hasCooked: recipe.hasCooked,
       tagIds: detail.tags.map((tag) => tag.id).toList(),
+      labels: List.of(detail.labels),
       garnishes: List.of(detail.garnishes),
       ingredients: [
         for (final row in detail.ingredients)

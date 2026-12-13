@@ -105,11 +105,14 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
       servings: int.tryParse(_servings.text.trim()) ?? 2,
       durationMinutes: int.tryParse(_duration.text.trim()) ?? 0,
       difficulty: _draft.difficulty,
+      taste: _draft.taste,
+      category: _draft.category,
       wantToCook: _draft.wantToCook,
       cookOften: _draft.cookOften,
       hasCooked: _draft.hasCooked,
       tagIds: List.of(_draft.tagIds),
       garnishes: List.of(_draft.garnishes),
+      labels: List.of(_draft.labels),
       ingredients: _draft.ingredients,
       steps: _draft.steps,
       sources: widget.recipeId == null ? List.of(_draft.sources) : const [],
@@ -222,16 +225,58 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  Text(
-                    '难度',
-                    style: TextStyle(color: colors.muted, fontSize: 13),
-                  ),
-                  const SizedBox(height: 4),
-                  DifficultyStars(
+                  LabeledStars(
+                    caption: '简易程度',
                     value: _draft.difficulty,
+                    starCount: difficultyStarCount,
                     onChanged: (value) =>
                         setState(() => _draft.difficulty = value),
+                  ),
+                  LabeledStars(
+                    caption: '美味程度',
+                    value: _draft.taste,
+                    starCount: tasteStarCount,
+                    onChanged: (value) => setState(() => _draft.taste = value),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    '分类',
+                    style: TextStyle(color: colors.muted, fontSize: 13),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final category in RecipeCategory.values)
+                        FilterChipButton(
+                          label: category.label,
+                          selected: _draft.category == category.value,
+                          onTap: () =>
+                              setState(() => _draft.category = category.value),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    '标签',
+                    style: TextStyle(color: colors.muted, fontSize: 13),
+                  ),
+                  const SizedBox(height: 8),
+                  _LabelPicker(
+                    selected: _draft.labels,
+                    onToggle: (name) => setState(() {
+                      if (_draft.labels.contains(name)) {
+                        _draft.labels.remove(name);
+                      } else {
+                        _draft.labels.add(name);
+                      }
+                    }),
+                    onAdd: (name) => setState(() {
+                      if (!_draft.labels.contains(name)) {
+                        _draft.labels.add(name);
+                      }
+                    }),
                   ),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -464,6 +509,81 @@ class _CoverPicker extends StatelessWidget {
           QuietAction(label: '移除照片', onTap: onClear, color: colors.muted),
       ],
     );
+  }
+}
+
+class _LabelPicker extends StatelessWidget {
+  const _LabelPicker({
+    required this.selected,
+    required this.onToggle,
+    required this.onAdd,
+  });
+
+  final List<String> selected;
+  final ValueChanged<String> onToggle;
+  final ValueChanged<String> onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final extras = [
+      for (final name in selected)
+        if (!presetLabels.contains(name)) name,
+    ];
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final name in [...presetLabels, ...extras])
+          FilterChipButton(
+            label: name,
+            selected: selected.contains(name),
+            onTap: () => onToggle(name),
+          ),
+        FilterChipButton(
+          label: '加标签',
+          selected: false,
+          onTap: () => _add(context),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _add(BuildContext context) async {
+    final controller = TextEditingController();
+    final name = await showDialog<String>(
+      context: context,
+      builder: (context) => Dialog(
+        backgroundColor: context.colors.surface,
+        shape: context.radii.sheetShape,
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                '新标签',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: context.colors.ink,
+                ),
+              ),
+              const SizedBox(height: 12),
+              AppTextField(controller: controller, hint: '例如 腌制'),
+              const SizedBox(height: 12),
+              AppButton(
+                onPress: () => Navigator.pop(context, controller.text.trim()),
+                child: const Text('添加'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    controller.dispose();
+    if (name == null || name.isEmpty) return;
+    onAdd(name);
   }
 }
 
@@ -714,8 +834,8 @@ class _StepEditorState extends State<_StepEditor> {
           const SizedBox(height: 8),
           AppTextField(
             controller: _timer,
-            label: const Text('计时（分钟）'),
-            hint: '例如 20',
+            label: const Text('计时（可不填）'),
+            hint: '分钟',
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             onChange: (value) {

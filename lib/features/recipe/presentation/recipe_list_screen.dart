@@ -26,77 +26,173 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final summaries = ref.watch(recipeSummariesProvider);
     final filter = ref.watch(recipeFilterProvider);
     final bottom = MediaQuery.paddingOf(context).bottom + 128;
-    return AppPageHeader(
-      title: '菜谱',
-      slivers: [
-        SliverPadding(
-          padding: EdgeInsets.fromLTRB(16, 4, 16, bottom),
-          sliver: SliverList.list(
-            children: [
-              summaries.maybeWhen(
-                data: (rows) {
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: Text(
-                      '${rows.length} 道',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: context.colors.muted,
-                      ),
-                    ),
-                  );
-                },
-                orElse: () => const SizedBox(height: 4),
-              ),
-              AppTextField(
-                controller: _search,
-                hint: '搜索菜名或食材',
-                onChange: (value) {
-                  final current = ref.read(recipeFilterProvider);
-                  ref.read(recipeFilterProvider.notifier).state = current
-                      .copyWith(query: value);
-                },
-              ),
-              const SizedBox(height: 20),
-              ...summaries.when(
-                data: (rows) {
-                  final visible = rows
-                      .where((row) => recipeMatches(row, filter))
-                      .toList();
-                  if (visible.isEmpty) {
-                    return [
-                      EmptyHint(
-                        title: rows.isEmpty ? '还没有菜谱' : '没有符合的菜',
-                        subtitle: rows.isEmpty
-                            ? '点下方「新菜」记下第一道。'
-                            : '换个菜名或食材再试试。',
-                      ),
-                    ];
-                  }
-                  return [
-                    for (final row in visible) ...[
-                      _RecipeCard(summary: row),
-                      const SizedBox(height: 16),
-                    ],
-                  ];
-                },
-                loading: () => const [
-                  Padding(
-                    padding: EdgeInsets.only(top: 48),
-                    child: Center(child: CircularProgressIndicator()),
-                  ),
-                ],
-                error: (error, _) => [
-                  EmptyHint(title: '菜谱没有载入', subtitle: '$error'),
-                ],
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _CategoryRail(
+          selected: filter.category,
+          onSelect: (value) {
+            final clear = filter.category == value;
+            ref.read(recipeFilterProvider.notifier).state = filter.copyWith(
+              category: value,
+              clearCategory: clear,
+            );
+          },
+        ),
+        Expanded(
+          child: AppPageHeader(
+            title: '菜谱',
+            slivers: [
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(12, 4, 16, bottom),
+                sliver: SliverList.list(children: _listChildren(context)),
               ),
             ],
           ),
         ),
       ],
+    );
+  }
+
+  List<Widget> _listChildren(BuildContext context) {
+    final summaries = ref.watch(recipeSummariesProvider);
+    final filter = ref.watch(recipeFilterProvider);
+    return [
+      summaries.maybeWhen(
+        data: (rows) {
+          final count = rows.where((row) => recipeMatches(row, filter)).length;
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: Text(
+              '$count 道',
+              style: TextStyle(fontSize: 14, color: context.colors.muted),
+            ),
+          );
+        },
+        orElse: () => const SizedBox(height: 4),
+      ),
+      AppTextField(
+        controller: _search,
+        hint: '搜索菜名或食材',
+        onChange: (value) {
+          final current = ref.read(recipeFilterProvider);
+          ref.read(recipeFilterProvider.notifier).state = current.copyWith(
+            query: value,
+          );
+        },
+      ),
+      const SizedBox(height: 20),
+      ...summaries.when(
+        data: (rows) {
+          final visible = rows
+              .where((row) => recipeMatches(row, filter))
+              .toList();
+          if (visible.isEmpty) {
+            final searching = filter.query.trim().isNotEmpty;
+            return [
+              EmptyHint(
+                title: rows.isEmpty
+                    ? '还没有菜谱'
+                    : filter.category != null && !searching
+                    ? '这一类还没有菜'
+                    : '没有符合的菜',
+                subtitle: rows.isEmpty
+                    ? '点下方「新菜」记下第一道。'
+                    : filter.category != null && !searching
+                    ? '换一个分类，或在编辑页改这道菜的分类。'
+                    : '换个菜名或食材再试试。',
+              ),
+            ];
+          }
+          return [
+            for (final row in visible) ...[
+              _RecipeCard(summary: row),
+              const SizedBox(height: 16),
+            ],
+          ];
+        },
+        loading: () => const [
+          Padding(
+            padding: EdgeInsets.only(top: 48),
+            child: Center(child: CircularProgressIndicator()),
+          ),
+        ],
+        error: (error, _) => [EmptyHint(title: '菜谱没有载入', subtitle: '$error')],
+      ),
+    ];
+  }
+}
+
+class _CategoryRail extends StatelessWidget {
+  const _CategoryRail({required this.selected, required this.onSelect});
+
+  final String? selected;
+  final ValueChanged<String> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final top = MediaQuery.paddingOf(context).top + 36;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(right: BorderSide(color: colors.line)),
+      ),
+      child: SizedBox(
+        width: 64,
+        child: ListView(
+          padding: EdgeInsets.only(top: top, bottom: 24),
+          children: [
+            for (final category in RecipeCategory.values)
+              _CategoryItem(
+                label: category.label,
+                selected: selected == category.value,
+                onTap: () => onSelect(category.value),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CategoryItem extends StatelessWidget {
+  const _CategoryItem({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
+      child: Material(
+        color: selected ? colors.primarySoft : Colors.transparent,
+        borderRadius: context.radii.chipAll,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: context.radii.chipAll,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                color: selected ? colors.primary : colors.muted,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -156,7 +252,20 @@ class _RecipeCard extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    DifficultyStars(value: summary.difficulty, size: 18),
+                    DifficultyStars(
+                      value: summary.difficulty,
+                      size: 16,
+                      caption: '简易程度',
+                    ),
+                    if (summary.labels.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        summary.labels.join(' · '),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 13, color: colors.muted),
+                      ),
+                    ],
                   ],
                 ),
               ),

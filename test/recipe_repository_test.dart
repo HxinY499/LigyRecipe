@@ -130,6 +130,27 @@ void main() {
     expect(detail.recipe.servings, 2);
   });
 
+  test(
+    'saves a step without a timer and keeps category, taste and labels',
+    () async {
+      final id = await repository.saveRecipe(
+        RecipeDraft(
+          name: '凉面',
+          category: RecipeCategory.noodle.value,
+          taste: 3,
+          labels: const ['高压锅', '腌制', '自制'],
+          steps: [StepDraft(instruction: '拌匀')],
+        ),
+      );
+      final detail = await repository.loadRecipe(id);
+      expect(detail!.steps.single.timerMinutes, isNull);
+      expect(detail.recipe.category, 'noodle');
+      expect(detail.recipe.taste, 3);
+      expect(detail.labels, ['腌制', '高压锅', '自制']);
+      expect(detail.recipe.servings, 2);
+    },
+  );
+
   test('stores one to five stars and keeps servings', () async {
     final id = await repository.saveRecipe(
       RecipeDraft(name: '红烧肉', servings: 4, difficulty: 4),

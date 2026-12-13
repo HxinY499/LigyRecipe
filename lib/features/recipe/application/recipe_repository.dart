@@ -73,6 +73,13 @@ class RecipeRepository {
       if (tag == null) continue;
       tagsByRecipe.putIfAbsent(link.recipeId, () => []).add(tag);
     }
+    final labelRows = await (_db.select(
+      _db.recipeLabels,
+    )..orderBy([(row) => OrderingTerm.asc(row.sortOrder)])).get();
+    final labelsByRecipe = <String, List<String>>{};
+    for (final row in labelRows) {
+      labelsByRecipe.putIfAbsent(row.recipeId, () => []).add(row.name);
+    }
     return [
       for (final recipe in recipes)
         RecipeSummary(
@@ -82,10 +89,13 @@ class RecipeRepository {
           servings: recipe.servings,
           durationMinutes: recipe.durationMinutes,
           difficulty: recipe.difficulty,
+          taste: recipe.taste,
+          category: recipe.category,
           wantToCook: recipe.wantToCook,
           cookOften: recipe.cookOften,
           hasCooked: recipe.hasCooked,
           tags: tagsByRecipe[recipe.id] ?? const [],
+          labels: labelsByRecipe[recipe.id] ?? const [],
           ingredientNames: ingredientsByRecipe[recipe.id] ?? const [],
           updatedAt: recipe.updatedAt,
         ),
@@ -104,6 +114,11 @@ class RecipeRepository {
             .get();
     final garnishes =
         await (_db.select(_db.recipeGarnishes)
+              ..where((row) => row.recipeId.equals(id))
+              ..orderBy([(row) => OrderingTerm.asc(row.sortOrder)]))
+            .get();
+    final labels =
+        await (_db.select(_db.recipeLabels)
               ..where((row) => row.recipeId.equals(id))
               ..orderBy([(row) => OrderingTerm.asc(row.sortOrder)]))
             .get();
@@ -147,6 +162,7 @@ class RecipeRepository {
       ingredients: ingredients,
       steps: steps,
       tags: tags,
+      labels: [for (final row in labels) row.name],
       garnishes: [for (final row in garnishes) row.name],
       sources: sources,
       logs: [
@@ -198,6 +214,8 @@ class RecipeRepository {
     final id = draft.id ?? _uuid.v4();
     final servings = draft.servings < 1 ? 1 : draft.servings;
     final difficulty = difficultyStars(draft.difficulty);
+    final taste = tasteStars(draft.taste);
+    final category = RecipeCategory.fromValue(draft.category).value;
     final duration = draft.durationMinutes < 0 ? 0 : draft.durationMinutes;
     await _db.transaction(() async {
       final existing = await (_db.select(
@@ -214,6 +232,8 @@ class RecipeRepository {
                 servings: Value(servings),
                 durationMinutes: Value(duration),
                 difficulty: Value(difficulty),
+                category: Value(category),
+                taste: Value(taste),
                 wantToCook: Value(draft.wantToCook),
                 cookOften: Value(draft.cookOften),
                 hasCooked: Value(draft.hasCooked),
@@ -238,6 +258,8 @@ class RecipeRepository {
             servings: Value(servings),
             durationMinutes: Value(duration),
             difficulty: Value(difficulty),
+            category: Value(category),
+            taste: Value(taste),
             wantToCook: Value(draft.wantToCook),
             cookOften: Value(draft.cookOften),
             hasCooked: Value(draft.hasCooked),
@@ -248,6 +270,7 @@ class RecipeRepository {
       await _replaceIngredients(id, draft.ingredients);
       await _replaceSteps(id, draft.steps);
       await _replaceGarnishes(id, draft.garnishes);
+      await _replaceLabels(id, draft.labels);
       await _replaceTags(id, draft.tagIds);
     });
     return id;
@@ -520,6 +543,34 @@ class RecipeRepository {
           .into(_db.recipeGarnishes)
           .insert(
             RecipeGarnishesCompanion.insert(
+              id: _uuid.v4(),
+              recipeId: recipeId,
+              name: name,
+              sortOrder: Value(order),
+            ),
+          );
+      order++;
+    }
+  }
+
+  Future<void> _replaceLabels(String recipeId, List<String> names) async {
+    await (_db.delete(
+      _db.recipeLabels,
+    )..where((row) => row.recipeId.equals(recipeId))).go();
+    final seen = <String>{};
+    final ordered = <String>[
+      for (final name in presetLabels)
+        if (names.any((item) => item.trim() == name)) name,
+      for (final name in names.map((item) => item.trim()))
+        if (name.isNotEmpty && !presetLabels.contains(name)) name,
+    ];
+    var order = 0;
+    for (final name in ordered) {
+      if (!seen.add(name)) continue;
+      await _db
+          .into(_db.recipeLabels)
+          .insert(
+            RecipeLabelsCompanion.insert(
               id: _uuid.v4(),
               recipeId: recipeId,
               name: name,

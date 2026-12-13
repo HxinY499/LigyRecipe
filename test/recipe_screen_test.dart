@@ -11,6 +11,7 @@ import 'package:ligy_recipe/core/database/app_database.dart';
 import 'package:ligy_recipe/core/media/image_storage.dart';
 import 'package:ligy_recipe/features/recipe/application/recipe_repository.dart';
 import 'package:ligy_recipe/features/recipe/domain/recipe_models.dart';
+import 'package:ligy_recipe/features/recipe/presentation/recipe_detail_screen.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -90,11 +91,17 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
-    Future<void> show(String text) => tester.scrollUntilVisible(
-      find.text(text),
-      300,
-      scrollable: find.byType(Scrollable).last,
-    );
+    Future<void> show(String text) async {
+      final finder = find.text(text);
+      for (var i = 0; finder.evaluate().isEmpty && i < 8; i++) {
+        await tester.drag(
+          find.byType(RecipeDetailScreen),
+          const Offset(0, -400),
+        );
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      await tester.ensureVisible(finder);
+    }
 
     await show('做过 1 次 · 15 分钟');
     expect(find.text('做过 1 次 · 15 分钟'), findsOneWidget);

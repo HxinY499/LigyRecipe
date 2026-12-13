@@ -13,6 +13,8 @@ class Recipes extends Table {
   IntColumn get servings => integer().withDefault(const Constant(2))();
   IntColumn get durationMinutes => integer().withDefault(const Constant(0))();
   IntColumn get difficulty => integer().withDefault(const Constant(3))();
+  TextColumn get category => text().withDefault(const Constant('other'))();
+  IntColumn get taste => integer().withDefault(const Constant(2))();
   BoolColumn get wantToCook => boolean().withDefault(const Constant(false))();
   BoolColumn get cookOften => boolean().withDefault(const Constant(false))();
   BoolColumn get hasCooked => boolean().withDefault(const Constant(false))();
@@ -25,6 +27,18 @@ class Recipes extends Table {
 
 @DataClassName('GarnishRow')
 class RecipeGarnishes extends Table {
+  TextColumn get id => text()();
+  TextColumn get recipeId =>
+      text().references(Recipes, #id, onDelete: KeyAction.cascade)();
+  TextColumn get name => text()();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+@DataClassName('RecipeLabelRow')
+class RecipeLabels extends Table {
   TextColumn get id => text()();
   TextColumn get recipeId =>
       text().references(Recipes, #id, onDelete: KeyAction.cascade)();
@@ -130,6 +144,7 @@ class RecipeSources extends Table {
   tables: [
     Recipes,
     RecipeGarnishes,
+    RecipeLabels,
     Ingredients,
     Steps,
     Tags,
@@ -145,7 +160,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -173,6 +188,35 @@ class AppDatabase extends _$AppDatabase {
         if (existing.isEmpty) {
           await migrator.createTable(recipeGarnishes);
         }
+      }
+      if (from < 4) {
+        final columns = await customSelect('PRAGMA table_info(recipes)').get();
+        final names = columns.map((row) => row.read<String>('name')).toSet();
+        if (!names.contains('category')) {
+          await migrator.addColumn(recipes, recipes.category);
+        }
+        if (!names.contains('taste')) {
+          await migrator.addColumn(recipes, recipes.taste);
+        }
+        final labelTable = await customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'recipe_labels'",
+        ).get();
+        if (labelTable.isEmpty) {
+          await migrator.createTable(recipeLabels);
+        }
+        await customStatement('''
+          UPDATE recipes SET category = 'meat'
+          WHERE name IN ('青椒肉丝', '番茄炒蛋')
+        ''');
+        await customStatement('''
+          INSERT INTO recipe_labels (id, recipe_id, name, sort_order)
+          SELECT 'label-' || id, id, '腌制', 0 FROM recipes
+          WHERE name = '青椒肉丝'
+          AND NOT EXISTS (
+            SELECT 1 FROM recipe_labels
+            WHERE recipe_id = recipes.id AND name = '腌制'
+          )
+        ''');
       }
     },
     beforeOpen: (_) async {

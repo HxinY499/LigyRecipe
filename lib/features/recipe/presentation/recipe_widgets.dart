@@ -69,16 +69,12 @@ class RecipeMeta extends StatelessWidget {
     super.key,
     required this.cookCount,
     required this.durationMinutes,
-    required this.difficulty,
     this.fontSize = 13,
-    this.starSize = 15,
   });
 
   final int cookCount;
   final int durationMinutes;
-  final int difficulty;
   final double fontSize;
-  final double starSize;
 
   @override
   Widget build(BuildContext context) {
@@ -95,8 +91,6 @@ class RecipeMeta extends StatelessWidget {
             style: TextStyle(fontSize: fontSize, color: context.colors.muted),
           ),
         ),
-        const SizedBox(width: 8),
-        DifficultyStars(value: difficulty, size: starSize),
       ],
     );
   }
@@ -108,20 +102,24 @@ class DifficultyStars extends StatelessWidget {
     required this.value,
     this.onChanged,
     this.size = 16,
+    this.starCount = difficultyStarCount,
+    this.caption = '难度',
   });
 
   final int value;
   final ValueChanged<int>? onChanged;
   final double size;
+  final int starCount;
+  final String caption;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final stars = difficultyStars(value);
+    final stars = value < 1 ? 0 : (value > starCount ? starCount : value);
     final icons = Row(
       mainAxisSize: onChanged == null ? MainAxisSize.min : MainAxisSize.max,
       children: [
-        for (var star = 1; star <= difficultyStarCount; star++)
+        for (var star = 1; star <= starCount; star++)
           _Star(
             filled: star <= stars,
             size: onChanged == null ? size : 28,
@@ -133,8 +131,52 @@ class DifficultyStars extends StatelessWidget {
     );
     if (onChanged != null) return icons;
     return Semantics(
-      label: '难度 $stars 星',
+      label: '$caption $stars 星',
       child: ExcludeSemantics(child: icons),
+    );
+  }
+}
+
+class LabeledStars extends StatelessWidget {
+  const LabeledStars({
+    super.key,
+    required this.caption,
+    required this.value,
+    required this.starCount,
+    this.onChanged,
+    this.starSize = 18,
+  });
+
+  final String caption;
+  final int value;
+  final int starCount;
+  final ValueChanged<int>? onChanged;
+  final double starSize;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 72,
+            child: Text(
+              caption,
+              style: TextStyle(fontSize: 14, color: context.colors.muted),
+            ),
+          ),
+          Expanded(
+            child: DifficultyStars(
+              value: value,
+              starCount: starCount,
+              caption: caption,
+              size: starSize,
+              onChanged: onChanged,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
