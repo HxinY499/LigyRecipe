@@ -4,7 +4,6 @@ import 'package:forui/forui.dart';
 import '../../../core/branding/app_brand.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_widgets.dart';
-import 'appearance_screen.dart';
 import 'settings_widgets.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -21,24 +20,6 @@ class SettingsScreen extends StatelessWidget {
           padding: EdgeInsets.fromLTRB(16, 4, 16, bottom),
           sliver: SliverList.list(
             children: [
-              SettingsCard(
-                children: [
-                  SettingsItem(
-                    icon: FLucideIcons.palette,
-                    title: '外观',
-                    subtitle: '深浅、主题色、圆角和壁纸',
-                    showChevron: true,
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => const AppearanceScreen(),
-                        ),
-                      );
-                    },
-                  ),
-                ],
-              ),
-              const SizedBox(height: 18),
               const SectionLabel('关于'),
               SettingsCard(
                 children: [

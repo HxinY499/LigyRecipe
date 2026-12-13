@@ -36,10 +36,6 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/branding/app-icon-dark.png
-    - assets/branding/app-icon-blue.png
-    - assets/branding/app-icon-light.png
-    - assets/branding/app-icon-tint.png
     - assets/branding/ligytally-mark.png
 
   fonts:

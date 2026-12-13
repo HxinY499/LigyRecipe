@@ -10,24 +10,17 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 /**
- * 桌面图标、教程链接和分享进来的文本。
+ * 教程链接和分享进来的文本。
  *
  * 打开来源时先按平台拉起对应 App 的那条页面；手机没装这个 App 时改用浏览器。
+ * 桌面图标只有砧板这一款。以前切到别的图标时，这个启动入口会被关掉，
+ * 所以每次进来都把它重新打开。
  */
 class MainActivity : FlutterActivity() {
 
     companion object {
         private const val PLATFORM_CHANNEL = "com.ligy.ligy_recipe/platform"
-        private const val ICON_CHANNEL = "com.ligy.ligy_recipe/app_icon"
-
-        private val ICON_ALIASES = linkedMapOf(
-            "dark" to "LauncherDark",
-            "blue" to "LauncherBlue",
-            "light" to "LauncherLight",
-            "tint" to "LauncherTint",
-        )
-
-        private val DEFAULT_ICON_KEY = ICON_ALIASES.keys.first()
+        private const val LAUNCHER_ALIAS = "LauncherDark"
     }
 
     private var platformChannel: MethodChannel? = null
@@ -36,6 +29,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        ensureDefaultIcon()
         initialShare = readShare(intent)
     }
 
@@ -69,27 +63,6 @@ class MainActivity : FlutterActivity() {
                 }
             }
         }
-
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, ICON_CHANNEL)
-            .setMethodCallHandler { call, result ->
-                when (call.method) {
-                    "getCurrent" -> result.success(currentIconKey())
-                    "setIcon" -> {
-                        val key = call.argument<String>("key")
-                        if (key.isNullOrBlank()) {
-                            result.error("INVALID_ARGS", "缺少图标 key", null)
-                        } else {
-                            try {
-                                applyIcon(key)
-                                result.success(true)
-                            } catch (e: Exception) {
-                                result.error("SET_ICON_FAILED", e.message ?: "切换图标失败", null)
-                            }
-                        }
-                    }
-                    else -> result.notImplemented()
-                }
-            }
     }
 
     private fun readShare(intent: Intent?): String? {
@@ -140,33 +113,15 @@ class MainActivity : FlutterActivity() {
         }
     }
 
-    private fun currentIconKey(): String {
-        for ((key, alias) in ICON_ALIASES) {
-            val component = ComponentName(packageName, "$packageName.$alias")
-            val enabled = when (packageManager.getComponentEnabledSetting(component)) {
-                PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
-                PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> key == DEFAULT_ICON_KEY
-                else -> false
-            }
-            if (enabled) return key
-        }
-        return DEFAULT_ICON_KEY
-    }
-
-    private fun applyIcon(key: String) {
-        val target = ICON_ALIASES[key]
-            ?: throw IllegalArgumentException("未知图标 key: $key")
-        val pm = packageManager
-        pm.setComponentEnabledSetting(
-            ComponentName(packageName, "$packageName.$target"),
-            PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-            PackageManager.DONT_KILL_APP,
-        )
-        for ((otherKey, alias) in ICON_ALIASES) {
-            if (otherKey == key) continue
-            pm.setComponentEnabledSetting(
-                ComponentName(packageName, "$packageName.$alias"),
-                PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+    private fun ensureDefaultIcon() {
+        val component = ComponentName(packageName, "$packageName.$LAUNCHER_ALIAS")
+        val state = packageManager.getComponentEnabledSetting(component)
+        if (state == PackageManager.COMPONENT_ENABLED_STATE_DISABLED ||
+            state == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER
+        ) {
+            packageManager.setComponentEnabledSetting(
+                component,
+                PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
                 PackageManager.DONT_KILL_APP,
             )
         }
