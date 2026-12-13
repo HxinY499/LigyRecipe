@@ -41,3 +41,8 @@ flutter:
     - assets/branding/app-icon-light.png
     - assets/branding/app-icon-tint.png
     - assets/branding/ligytally-mark.png
+
+  fonts:
+    - family: ZCOOLKuaiLe
+      fonts:
+        - asset: assets/fonts/ZCOOLKuaiLe-Regular.ttf

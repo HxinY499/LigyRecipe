@@ -83,7 +83,7 @@ class _LogCard extends ConsumerWidget {
     final colors = context.colors;
     final storage = ref.watch(imageStorageProvider);
     return Material(
-      color: colors.surface,
+      color: dishCardColor,
       shape: context.radii.cardShape(),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -124,9 +124,9 @@ class _LogCard extends ConsumerWidget {
                     Text(
                       item.recipeName,
                       style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                        height: 1.2,
+                        fontFamily: dishNameFont,
+                        fontSize: 22,
+                        height: 1.25,
                         color: colors.ink,
                       ),
                     ),

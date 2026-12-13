@@ -7,6 +7,14 @@ import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/local_image.dart';
 import '../domain/recipe_models.dart';
 
+const dishNameFont = 'ZCOOLKuaiLe';
+
+const dishCardColor = Color(0xFFE7F3FC);
+
+const logoBlue = Color(0xFF3D7EE8);
+
+const logoBlueSoft = Color(0xFF7AA6E8);
+
 class SectionHeading extends StatelessWidget {
   const SectionHeading(this.text, {super.key});
 

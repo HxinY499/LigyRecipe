@@ -10,6 +10,7 @@ import '../core/theme/app_theme.dart';
 import '../features/recipe/presentation/cook_log_list_screen.dart';
 import '../features/recipe/presentation/recipe_editor_screen.dart';
 import '../features/recipe/presentation/recipe_list_screen.dart';
+import '../features/recipe/presentation/recipe_widgets.dart';
 import '../features/recipe/presentation/source_pages.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../shared/widgets/app_widgets.dart';
@@ -303,14 +304,13 @@ class _NavItemState extends State<_NavItem>
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: widget.onTap,
       child: TweenAnimationBuilder<Color?>(
         duration: context.motion(const Duration(milliseconds: 220)),
         curve: Curves.easeOutCubic,
-        tween: ColorTween(end: widget.selected ? colors.action : colors.muted),
+        tween: ColorTween(end: widget.selected ? logoBlue : logoBlueSoft),
         builder: (context, color, _) => Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -320,7 +320,7 @@ class _NavItemState extends State<_NavItem>
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               decoration: BoxDecoration(
                 color: widget.selected
-                    ? colors.primarySoft
+                    ? const Color(0xFFE7F3FC)
                     : Colors.transparent,
                 borderRadius: BorderRadius.circular(18),
               ),

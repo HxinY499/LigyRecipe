@@ -103,10 +103,10 @@ class _DetailBody extends ConsumerWidget {
               Text(
                 recipe.name,
                 style: TextStyle(
-                  fontSize: 32,
-                  fontWeight: FontWeight.w700,
+                  fontFamily: dishNameFont,
+                  fontSize: 34,
+                  height: 1.2,
                   color: colors.ink,
-                  height: 1.15,
                 ),
               ),
               const SizedBox(height: 6),
