@@ -110,13 +110,12 @@ class _DetailBody extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 6),
-              Text(
-                recipeMetaLine(
-                  servings: recipe.servings,
-                  durationMinutes: recipe.durationMinutes,
-                  difficulty: recipe.difficulty,
-                ),
-                style: TextStyle(fontSize: 14, color: colors.muted),
+              RecipeMeta(
+                servings: recipe.servings,
+                durationMinutes: recipe.durationMinutes,
+                difficulty: recipe.difficulty,
+                fontSize: 14,
+                starSize: 18,
               ),
               const SizedBox(height: 12),
               Wrap(

@@ -1,20 +1,13 @@
 import '../../../core/database/app_database.dart';
 
-enum RecipeDifficulty {
-  easy(0, '简单'),
-  medium(1, '普通'),
-  hard(2, '困难');
+const difficultyStarCount = 5;
 
-  const RecipeDifficulty(this.value, this.label);
+const defaultDifficultyStars = 3;
 
-  final int value;
-  final String label;
-
-  static RecipeDifficulty fromValue(int value) =>
-      RecipeDifficulty.values
-          .where((item) => item.value == value)
-          .firstOrNull ??
-      RecipeDifficulty.medium;
+int difficultyStars(int value) {
+  if (value < 1) return 1;
+  if (value > difficultyStarCount) return difficultyStarCount;
+  return value;
 }
 
 enum RecipeStatusFilter { want, often, cooked }
@@ -167,7 +160,7 @@ class RecipeDraft {
     this.coverPath,
     this.servings = 2,
     this.durationMinutes = 0,
-    this.difficulty = 1,
+    this.difficulty = defaultDifficultyStars,
     this.wantToCook = false,
     this.cookOften = false,
     this.hasCooked = false,

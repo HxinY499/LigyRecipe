@@ -40,7 +40,7 @@ void main() {
         name: '番茄炒蛋',
         servings: 2,
         durationMinutes: 15,
-        difficulty: RecipeDifficulty.easy.value,
+        difficulty: 1,
         wantToCook: true,
         ingredients: [
           IngredientDraft(name: '鸡蛋', amount: '3 个'),

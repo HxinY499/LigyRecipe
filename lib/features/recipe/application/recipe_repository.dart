@@ -191,7 +191,7 @@ class RecipeRepository {
     final now = DateTime.now().millisecondsSinceEpoch;
     final id = draft.id ?? _uuid.v4();
     final servings = draft.servings < 1 ? 1 : draft.servings;
-    final difficulty = draft.difficulty.clamp(0, 2);
+    final difficulty = difficultyStars(draft.difficulty);
     final duration = draft.durationMinutes < 0 ? 0 : draft.durationMinutes;
     await _db.transaction(() async {
       final existing = await (_db.select(

@@ -420,7 +420,7 @@ class _AppearancePreview extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '15 分钟 · 简单',
+                        '2 人份 · 15 分钟 · ★☆☆☆☆',
                         style: TextStyle(fontSize: 12, color: colors.muted),
                       ),
                     ],

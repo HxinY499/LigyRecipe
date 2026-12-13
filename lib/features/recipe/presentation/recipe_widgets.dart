@@ -90,13 +90,124 @@ class StatusText extends StatelessWidget {
   }
 }
 
-String recipeMetaLine({
-  required int servings,
-  required int durationMinutes,
-  required int difficulty,
-}) {
-  final level = RecipeDifficulty.fromValue(difficulty).label;
-  return '$servings 人份 · ${formatRecipeDuration(durationMinutes)} · $level';
+String recipeMetaLine({required int servings, required int durationMinutes}) {
+  return '$servings 人份 · ${formatRecipeDuration(durationMinutes)}';
+}
+
+class RecipeMeta extends StatelessWidget {
+  const RecipeMeta({
+    super.key,
+    required this.servings,
+    required this.durationMinutes,
+    required this.difficulty,
+    this.fontSize = 13,
+    this.starSize = 15,
+  });
+
+  final int servings;
+  final int durationMinutes;
+  final int difficulty;
+  final double fontSize;
+  final double starSize;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Flexible(
+          child: Text(
+            recipeMetaLine(
+              servings: servings,
+              durationMinutes: durationMinutes,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: fontSize, color: context.colors.muted),
+          ),
+        ),
+        const SizedBox(width: 8),
+        DifficultyStars(value: difficulty, size: starSize),
+      ],
+    );
+  }
+}
+
+class DifficultyStars extends StatelessWidget {
+  const DifficultyStars({
+    super.key,
+    required this.value,
+    this.onChanged,
+    this.size = 16,
+  });
+
+  final int value;
+  final ValueChanged<int>? onChanged;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final stars = difficultyStars(value);
+    final icons = Row(
+      mainAxisSize: onChanged == null ? MainAxisSize.min : MainAxisSize.max,
+      children: [
+        for (var star = 1; star <= difficultyStarCount; star++)
+          _Star(
+            filled: star <= stars,
+            size: onChanged == null ? size : 28,
+            color: star <= stars ? colors.primary : colors.faint,
+            onTap: onChanged == null ? null : () => onChanged!(star),
+            label: '$star 星',
+          ),
+      ],
+    );
+    if (onChanged != null) return icons;
+    return Semantics(
+      label: '难度 $stars 星',
+      child: ExcludeSemantics(child: icons),
+    );
+  }
+}
+
+class _Star extends StatelessWidget {
+  const _Star({
+    required this.filled,
+    required this.size,
+    required this.color,
+    required this.label,
+    this.onTap,
+  });
+
+  final bool filled;
+  final double size;
+  final Color color;
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final icon = Icon(
+      filled ? Icons.star_rounded : Icons.star_outline_rounded,
+      size: size,
+      color: color,
+    );
+    if (onTap == null) return icon;
+    return Expanded(
+      child: Semantics(
+        button: true,
+        selected: filled,
+        label: label,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: icon,
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class FilterChipButton extends StatelessWidget {

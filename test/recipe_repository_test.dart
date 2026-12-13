@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ligy_recipe/core/database/app_database.dart';
@@ -29,7 +30,7 @@ void main() {
         name: '番茄炒蛋',
         servings: 2,
         durationMinutes: 15,
-        difficulty: RecipeDifficulty.easy.value,
+        difficulty: 1,
         wantToCook: true,
         tagIds: const ['cuisine-home', 'trait-quick', 'diet-mixed'],
         ingredients: [
@@ -112,6 +113,64 @@ void main() {
     expect(source.platform, 'bilibili');
     expect(source.shareUrl, 'https://b23.tv/AbCd12');
     expect(source.pageUrl, 'https://www.bilibili.com/video/BV1xx411c7mD');
+  });
+
+  test('stores one to five stars and keeps servings', () async {
+    final id = await repository.saveRecipe(
+      RecipeDraft(name: '红烧肉', servings: 4, difficulty: 4),
+    );
+    final saved = await repository.loadRecipe(id);
+    expect(saved!.recipe.servings, 4);
+    expect(saved.recipe.difficulty, 4);
+
+    final low = await repository.saveRecipe(
+      RecipeDraft(name: '凉菜', servings: 2, difficulty: 0),
+    );
+    final high = await repository.saveRecipe(
+      RecipeDraft(name: '宴席', difficulty: 9),
+    );
+    expect((await repository.loadRecipe(low))!.recipe.difficulty, 1);
+    expect((await repository.loadRecipe(low))!.recipe.servings, 2);
+    expect((await repository.loadRecipe(high))!.recipe.difficulty, 5);
+  });
+
+  test('opening an old database maps difficulty and keeps servings', () async {
+    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+    final file = File('${root.path}/old.sqlite');
+    final first = AppDatabase.forTesting(NativeDatabase(file));
+    await first.customStatement('PRAGMA user_version = 1');
+    Future<void> insert(String id, String name, int servings, int difficulty) {
+      return first
+          .into(first.recipes)
+          .insert(
+            RecipesCompanion.insert(
+              id: id,
+              name: name,
+              servings: Value(servings),
+              durationMinutes: const Value(15),
+              difficulty: Value(difficulty),
+              createdAt: 1,
+              updatedAt: 1,
+            ),
+          );
+    }
+
+    await insert('easy', '番茄炒蛋', 2, 0);
+    await insert('medium', '青椒肉丝', 2, 1);
+    await insert('hard', '红烧肉', 4, 2);
+    await first.close();
+
+    final second = AppDatabase.forTesting(NativeDatabase(file));
+    final rows = await second.select(second.recipes).get();
+    final byName = {for (final row in rows) row.name: row};
+    expect(byName['番茄炒蛋']!.difficulty, 1);
+    expect(byName['番茄炒蛋']!.servings, 2);
+    expect(byName['青椒肉丝']!.difficulty, 3);
+    expect(byName['青椒肉丝']!.servings, 2);
+    expect(byName['红烧肉']!.difficulty, 5);
+    expect(byName['红烧肉']!.servings, 4);
+    expect(byName['红烧肉']!.durationMinutes, 15);
+    await second.close();
   });
 
   test('deletes a recipe and its steps', () async {

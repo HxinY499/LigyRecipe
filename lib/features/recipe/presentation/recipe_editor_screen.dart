@@ -227,15 +227,11 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
                     '难度',
                     style: TextStyle(color: colors.muted, fontSize: 13),
                   ),
-                  const SizedBox(height: 8),
-                  AppSegmentedControl<int>(
-                    selected: _draft.difficulty,
+                  const SizedBox(height: 4),
+                  DifficultyStars(
+                    value: _draft.difficulty,
                     onChanged: (value) =>
                         setState(() => _draft.difficulty = value),
-                    segments: [
-                      for (final level in RecipeDifficulty.values)
-                        AppSegment(value: level.value, label: level.label),
-                    ],
                   ),
                   const SizedBox(height: 12),
                   _FlagRow(

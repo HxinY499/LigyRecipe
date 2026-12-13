@@ -240,13 +240,10 @@ class _RecipeCard extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: 6),
-                  Text(
-                    recipeMetaLine(
-                      servings: summary.servings,
-                      durationMinutes: summary.durationMinutes,
-                      difficulty: summary.difficulty,
-                    ),
-                    style: TextStyle(fontSize: 13, color: colors.muted),
+                  RecipeMeta(
+                    servings: summary.servings,
+                    durationMinutes: summary.durationMinutes,
+                    difficulty: summary.difficulty,
                   ),
                   if (summary.tags.isNotEmpty) ...[
                     const SizedBox(height: 8),

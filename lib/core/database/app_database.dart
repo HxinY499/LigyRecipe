@@ -12,7 +12,7 @@ class Recipes extends Table {
   TextColumn get coverPath => text().nullable()();
   IntColumn get servings => integer().withDefault(const Constant(2))();
   IntColumn get durationMinutes => integer().withDefault(const Constant(0))();
-  IntColumn get difficulty => integer().withDefault(const Constant(1))();
+  IntColumn get difficulty => integer().withDefault(const Constant(3))();
   BoolColumn get wantToCook => boolean().withDefault(const Constant(false))();
   BoolColumn get cookOften => boolean().withDefault(const Constant(false))();
   BoolColumn get hasCooked => boolean().withDefault(const Constant(false))();
@@ -132,13 +132,27 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (migrator) async {
       await migrator.createAll();
       await _seedTags();
+    },
+    onUpgrade: (migrator, from, to) async {
+      if (from < 2) {
+        await customStatement('''
+          UPDATE recipes SET difficulty = CASE
+            WHEN difficulty = 0 THEN 1
+            WHEN difficulty = 1 THEN 3
+            WHEN difficulty = 2 THEN 5
+            WHEN difficulty < 1 THEN 1
+            WHEN difficulty > 5 THEN 5
+            ELSE difficulty
+          END
+        ''');
+      }
     },
     beforeOpen: (_) async {
       await customStatement('PRAGMA foreign_keys = ON');
