@@ -15,6 +15,78 @@ const logoRose = Color(0xFFE23D6B);
 
 const logoRoseSoft = Color(0xFFF09BB3);
 
+class CookCrown extends StatelessWidget {
+  const CookCrown({super.key, required this.rank});
+
+  final int rank;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: '做过次数第 $rank 名',
+      child: SizedBox(
+        width: 36,
+        height: 32,
+        child: CustomPaint(
+          painter: const _CrownPainter(color: logoRose),
+          child: Align(
+            alignment: const Alignment(0, 0.72),
+            child: Text(
+              '$rank',
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                height: 1,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CrownPainter extends CustomPainter {
+  const _CrownPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final crown = Path()
+      ..moveTo(1, h - 2)
+      ..lineTo(1, h * 0.62)
+      ..lineTo(w * 0.18, h * 0.28)
+      ..lineTo(w * 0.34, h * 0.58)
+      ..lineTo(w * 0.50, h * 0.08)
+      ..lineTo(w * 0.66, h * 0.58)
+      ..lineTo(w * 0.82, h * 0.28)
+      ..lineTo(w - 1, h * 0.62)
+      ..lineTo(w - 1, h - 2)
+      ..close();
+    canvas.drawPath(
+      crown,
+      Paint()
+        ..color = Colors.white
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3
+        ..strokeJoin = StrokeJoin.round,
+    );
+    canvas.drawPath(crown, Paint()..color = color);
+    final jewel = Paint()..color = Colors.white;
+    for (final dx in [0.18, 0.50, 0.82]) {
+      canvas.drawCircle(Offset(w * dx, h * (dx == 0.50 ? 0.10 : 0.30)), 1.6, jewel);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _CrownPainter oldDelegate) =>
+      oldDelegate.color != color;
+}
+
 class SectionHeading extends StatelessWidget {
   const SectionHeading(this.text, {super.key});
 

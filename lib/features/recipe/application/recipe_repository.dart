@@ -80,6 +80,16 @@ class RecipeRepository {
     for (final row in labelRows) {
       labelsByRecipe.putIfAbsent(row.recipeId, () => []).add(row.name);
     }
+    final logs = await _db.select(_db.cookLogs).get();
+    final cookCounts = <String, int>{};
+    final lastCooked = <String, String>{};
+    for (final log in logs) {
+      cookCounts[log.recipeId] = (cookCounts[log.recipeId] ?? 0) + 1;
+      final current = lastCooked[log.recipeId];
+      if (current == null || log.cookedOn.compareTo(current) > 0) {
+        lastCooked[log.recipeId] = log.cookedOn;
+      }
+    }
     return [
       for (final recipe in recipes)
         RecipeSummary(
@@ -97,6 +107,8 @@ class RecipeRepository {
           tags: tagsByRecipe[recipe.id] ?? const [],
           labels: labelsByRecipe[recipe.id] ?? const [],
           ingredientNames: ingredientsByRecipe[recipe.id] ?? const [],
+          cookCount: cookCounts[recipe.id] ?? 0,
+          lastCookedOn: lastCooked[recipe.id],
           updatedAt: recipe.updatedAt,
         ),
     ];
