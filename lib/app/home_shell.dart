@@ -310,7 +310,7 @@ class _NavItemState extends State<_NavItem>
       child: TweenAnimationBuilder<Color?>(
         duration: context.motion(const Duration(milliseconds: 220)),
         curve: Curves.easeOutCubic,
-        tween: ColorTween(end: widget.selected ? logoBlue : logoBlueSoft),
+        tween: ColorTween(end: widget.selected ? logoRose : logoRoseSoft),
         builder: (context, color, _) => Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -320,7 +320,7 @@ class _NavItemState extends State<_NavItem>
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               decoration: BoxDecoration(
                 color: widget.selected
-                    ? const Color(0xFFE7F3FC)
+                    ? const Color(0xFFFDE8EF)
                     : Colors.transparent,
                 borderRadius: BorderRadius.circular(18),
               ),

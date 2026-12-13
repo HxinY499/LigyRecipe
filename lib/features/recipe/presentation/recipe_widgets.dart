@@ -9,11 +9,11 @@ import '../domain/recipe_models.dart';
 
 const dishNameFont = 'ZCOOLKuaiLe';
 
-const dishCardColor = Color(0xFFE7F3FC);
+const dishCardBorder = Color(0xFFE6E1DC);
 
-const logoBlue = Color(0xFF3D7EE8);
+const logoRose = Color(0xFFE23D6B);
 
-const logoBlueSoft = Color(0xFF7AA6E8);
+const logoRoseSoft = Color(0xFFF09BB3);
 
 class SectionHeading extends StatelessWidget {
   const SectionHeading(this.text, {super.key});

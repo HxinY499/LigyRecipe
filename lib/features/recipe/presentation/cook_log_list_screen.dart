@@ -83,8 +83,10 @@ class _LogCard extends ConsumerWidget {
     final colors = context.colors;
     final storage = ref.watch(imageStorageProvider);
     return Material(
-      color: dishCardColor,
-      shape: context.radii.cardShape(),
+      color: Colors.transparent,
+      shape: context.radii.cardShape(
+        side: const BorderSide(color: dishCardBorder),
+      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () {

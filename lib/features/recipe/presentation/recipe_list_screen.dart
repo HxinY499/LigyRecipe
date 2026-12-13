@@ -188,7 +188,7 @@ class _CategoryItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final tone = selected ? logoBlue : logoBlueSoft;
+    final tone = selected ? logoRose : logoRoseSoft;
     return Material(
       color: selected ? colors.canvasBase : Colors.transparent,
       child: InkWell(
@@ -205,8 +205,8 @@ class _CategoryItem extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 11,
                   height: 1.1,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  color: selected ? logoBlue : logoBlueSoft,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.black,
                 ),
               ),
             ],
@@ -228,10 +228,10 @@ class _RecipeCard extends ConsumerWidget {
     final storage = ref.watch(imageStorageProvider);
     final cover = summary.coverPath;
     return Material(
-      color: dishCardColor,
-      elevation: 1,
-      shadowColor: const Color(0x332C221C),
-      shape: context.radii.cardShape(),
+      color: Colors.transparent,
+      shape: context.radii.cardShape(
+        side: const BorderSide(color: dishCardBorder),
+      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () {
