@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:forui/forui.dart';
 
 import '../../../app/providers.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/default_tags.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_widgets.dart';
-import '../../../shared/widgets/local_image.dart';
 import '../domain/recipe_models.dart';
 import 'recipe_detail_screen.dart';
 import 'recipe_widgets.dart';
@@ -42,10 +40,21 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
           sliver: SliverList.list(
             children: [
               summaries.maybeWhen(
-                data: (rows) => _SummaryHero(rows: rows),
-                orElse: () => const SizedBox.shrink(),
+                data: (rows) {
+                  final want = rows.where((row) => row.wantToCook).length;
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: Text(
+                      '${rows.length} 道 · 想做 $want 道',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: context.colors.muted,
+                      ),
+                    ),
+                  );
+                },
+                orElse: () => const SizedBox(height: 4),
               ),
-              const SizedBox(height: 12),
               AppTextField(
                 controller: _search,
                 hint: '搜索菜名或食材',
@@ -55,14 +64,14 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
                       .copyWith(query: value);
                 },
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 20),
               _StatusFilters(filter: filter),
-              const SizedBox(height: 8),
+              const SizedBox(height: 4),
               tags.maybeWhen(
                 data: (rows) => _TagFilters(tags: rows, filter: filter),
                 orElse: () => const SizedBox.shrink(),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 20),
               ...summaries.when(
                 data: (rows) {
                   final visible = rows
@@ -81,7 +90,7 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
                   return [
                     for (final row in visible) ...[
                       _RecipeCard(summary: row),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 16),
                     ],
                   ];
                 },
@@ -99,51 +108,6 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _SummaryHero extends StatelessWidget {
-  const _SummaryHero({required this.rows});
-
-  final List<RecipeSummary> rows;
-
-  @override
-  Widget build(BuildContext context) {
-    final hero = context.colors.hero;
-    final want = rows.where((row) => row.wantToCook).length;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-      decoration: hero.decoration(context.radii.cardAll),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '菜谱',
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: hero.foregroundSoft,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            '${rows.length} 道',
-            style: TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.w700,
-              color: hero.foreground,
-              height: 1.1,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            '想做 $want 道',
-            style: TextStyle(fontSize: 13, color: hero.foregroundSoft),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -168,21 +132,25 @@ class _StatusFilters extends ConsumerWidget {
         children: [
           FilterChipButton(
             label: '全部',
+            strong: true,
             selected: filter.status == null,
             onTap: () => select(null),
           ),
           FilterChipButton(
             label: '想做',
+            strong: true,
             selected: filter.status == RecipeStatusFilter.want,
             onTap: () => select(RecipeStatusFilter.want),
           ),
           FilterChipButton(
             label: '常做',
+            strong: true,
             selected: filter.status == RecipeStatusFilter.often,
             onTap: () => select(RecipeStatusFilter.often),
           ),
           FilterChipButton(
             label: '做过',
+            strong: true,
             selected: filter.status == RecipeStatusFilter.cooked,
             onTap: () => select(RecipeStatusFilter.cooked),
           ),
@@ -244,69 +212,61 @@ class _RecipeCard extends ConsumerWidget {
             ),
           );
         },
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            children: [
-              ClipRRect(
-                borderRadius: context.radii.chipAll,
-                child: SizedBox.square(
-                  dimension: 72,
-                  child: cover == null
-                      ? ColoredBox(
-                          color: colors.fill,
-                          child: Icon(
-                            FLucideIcons.utensils,
-                            color: colors.inactive,
-                          ),
-                        )
-                      : LocalImage(storage: storage, relativePath: cover),
-                ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AspectRatio(
+              aspectRatio: 4 / 3,
+              child: DishArtwork(
+                name: summary.name,
+                storage: storage,
+                imagePath: cover,
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    summary.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                      height: 1.2,
+                      color: colors.ink,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    recipeMetaLine(
+                      servings: summary.servings,
+                      durationMinutes: summary.durationMinutes,
+                      difficulty: summary.difficulty,
+                    ),
+                    style: TextStyle(fontSize: 13, color: colors.muted),
+                  ),
+                  if (summary.tags.isNotEmpty) ...[
+                    const SizedBox(height: 8),
                     Text(
-                      summary.name,
+                      summary.tags.map((tag) => tag.name).join(' · '),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: colors.ink,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      recipeMetaLine(
-                        servings: summary.servings,
-                        durationMinutes: summary.durationMinutes,
-                        difficulty: summary.difficulty,
-                      ),
-                      style: TextStyle(fontSize: 12, color: colors.muted),
-                    ),
-                    if (summary.tags.isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        summary.tags.map((tag) => tag.name).join(' · '),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 12, color: colors.ink),
-                      ),
-                    ],
-                    const SizedBox(height: 4),
-                    StatusText(
-                      wantToCook: summary.wantToCook,
-                      cookOften: summary.cookOften,
-                      hasCooked: summary.hasCooked,
+                      style: TextStyle(fontSize: 13, color: colors.muted),
                     ),
                   ],
-                ),
+                  const SizedBox(height: 8),
+                  StatusText(
+                    wantToCook: summary.wantToCook,
+                    cookOften: summary.cookOften,
+                    hasCooked: summary.hasCooked,
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

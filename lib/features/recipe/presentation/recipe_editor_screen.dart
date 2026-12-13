@@ -288,13 +288,12 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
                               _draft.ingredients.insert(i + 1, item);
                             }),
                     ),
-                  AppButton(
-                    onPress: () => setState(
+                  QuietAction(
+                    label: '添加食材',
+                    icon: FLucideIcons.plus,
+                    onTap: () => setState(
                       () => _draft.ingredients.add(IngredientDraft()),
                     ),
-                    variant: AppButtonVariant.secondary,
-                    prefix: const Icon(FLucideIcons.plus),
-                    child: const Text('添加食材'),
                   ),
                   const SectionHeading('步骤'),
                   for (var i = 0; i < _draft.steps.length; i++)
@@ -320,12 +319,10 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
                               _draft.steps.insert(i + 1, step);
                             }),
                     ),
-                  AppButton(
-                    onPress: () =>
-                        setState(() => _draft.steps.add(StepDraft())),
-                    variant: AppButtonVariant.secondary,
-                    prefix: const Icon(FLucideIcons.plus),
-                    child: const Text('添加步骤'),
+                  QuietAction(
+                    label: '添加步骤',
+                    icon: FLucideIcons.plus,
+                    onTap: () => setState(() => _draft.steps.add(StepDraft())),
                   ),
                   if (_draft.sources.isNotEmpty && widget.recipeId == null) ...[
                     const SectionHeading('将保存的来源'),
@@ -410,40 +407,61 @@ class _CoverPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final current = path;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('成品照片', style: TextStyle(color: colors.muted, fontSize: 13)),
-        const SizedBox(height: 8),
-        if (path != null)
-          ClipRRect(
+        GestureDetector(
+          onTap: onPick,
+          child: ClipRRect(
             borderRadius: context.radii.cardAll,
             child: AspectRatio(
-              aspectRatio: 16 / 9,
-              child: LocalImage(storage: storage, relativePath: path!),
+              aspectRatio: 4 / 3,
+              child: current == null
+                  ? DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            Color.lerp(
+                              colors.primarySoft,
+                              colors.surface,
+                              0.35,
+                            )!,
+                            Color.lerp(
+                              colors.primary,
+                              colors.canvasBase,
+                              0.82,
+                            )!,
+                          ],
+                        ),
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            '添加成品照片',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                              color: colors.ink,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            '会显示在列表和详情顶部',
+                            style: TextStyle(fontSize: 13, color: colors.muted),
+                          ),
+                        ],
+                      ),
+                    )
+                  : LocalImage(storage: storage, relativePath: current),
             ),
           ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(
-              child: AppButton(
-                onPress: onPick,
-                variant: AppButtonVariant.secondary,
-                prefix: const Icon(FLucideIcons.image),
-                child: Text(path == null ? '添加照片' : '更换照片'),
-              ),
-            ),
-            if (onClear != null) ...[
-              const SizedBox(width: 8),
-              AppButton(
-                onPress: onClear,
-                variant: AppButtonVariant.ghost,
-                child: const Text('移除'),
-              ),
-            ],
-          ],
         ),
+        if (onClear != null)
+          QuietAction(label: '移除照片', onTap: onClear, color: colors.muted),
       ],
     );
   }
@@ -495,11 +513,14 @@ class _TagEditor extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           for (final group in tagGroupOrder) ...[
-            Text(
-              tagGroupLabel(group),
-              style: TextStyle(fontSize: 13, color: context.colors.muted),
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                tagGroupLabel(group),
+                style: TextStyle(fontSize: 13, color: context.colors.muted),
+              ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -517,7 +538,7 @@ class _TagEditor extends ConsumerWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 16),
           ],
         ],
       ),
@@ -687,91 +708,76 @@ class _StepEditorState extends State<_StepEditor> {
     final colors = context.colors;
     final image = widget.step.imagePath;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Material(
-        color: colors.fill,
-        shape: context.radii.cardShape(),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '第 ${widget.index + 1} 步',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: colors.ink,
+            ),
+          ),
+          const SizedBox(height: 8),
+          AppTextField(
+            controller: _instruction,
+            hint: '这一步做什么',
+            multiline: true,
+            minLines: 2,
+            maxLines: 6,
+            onChange: (value) => widget.step.instruction = value,
+          ),
+          const SizedBox(height: 8),
+          AppTextField(
+            controller: _timer,
+            label: const Text('计时（分钟）'),
+            hint: '例如 20',
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            onChange: (value) {
+              widget.step.timerMinutes = int.tryParse(value.trim());
+            },
+          ),
+          if (image != null) ...[
+            const SizedBox(height: 8),
+            ClipRRect(
+              borderRadius: context.radii.cardAll,
+              child: AspectRatio(
+                aspectRatio: 4 / 3,
+                child: LocalImage(storage: widget.storage, relativePath: image),
+              ),
+            ),
+          ],
+          Wrap(
+            spacing: 12,
             children: [
-              Text(
-                '第 ${widget.index + 1} 步',
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  color: colors.ink,
+              QuietAction(
+                label: image == null ? '步骤配图' : '更换配图',
+                onTap: widget.onPickImage,
+                color: colors.muted,
+              ),
+              if (image != null)
+                QuietAction(
+                  label: '去掉配图',
+                  onTap: widget.onClearImage,
+                  color: colors.muted,
                 ),
+              QuietAction(label: '上移', onTap: widget.onUp, color: colors.muted),
+              QuietAction(
+                label: '下移',
+                onTap: widget.onDown,
+                color: colors.muted,
               ),
-              const SizedBox(height: 8),
-              AppTextField(
-                controller: _instruction,
-                hint: '这一步做什么',
-                multiline: true,
-                minLines: 2,
-                maxLines: 6,
-                onChange: (value) => widget.step.instruction = value,
-              ),
-              const SizedBox(height: 8),
-              AppTextField(
-                controller: _timer,
-                label: const Text('计时（分钟）'),
-                hint: '例如 20',
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                onChange: (value) {
-                  widget.step.timerMinutes = int.tryParse(value.trim());
-                },
-              ),
-              if (image != null) ...[
-                const SizedBox(height: 8),
-                ClipRRect(
-                  borderRadius: context.radii.chipAll,
-                  child: SizedBox(
-                    height: 120,
-                    width: double.infinity,
-                    child: LocalImage(
-                      storage: widget.storage,
-                      relativePath: image,
-                    ),
-                  ),
-                ),
-              ],
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                children: [
-                  AppButton(
-                    onPress: widget.onPickImage,
-                    variant: AppButtonVariant.secondary,
-                    child: Text(image == null ? '步骤配图' : '更换配图'),
-                  ),
-                  if (image != null)
-                    AppButton(
-                      onPress: widget.onClearImage,
-                      variant: AppButtonVariant.ghost,
-                      child: const Text('去掉配图'),
-                    ),
-                  AppButton(
-                    onPress: widget.onUp,
-                    variant: AppButtonVariant.ghost,
-                    child: const Text('上移'),
-                  ),
-                  AppButton(
-                    onPress: widget.onDown,
-                    variant: AppButtonVariant.ghost,
-                    child: const Text('下移'),
-                  ),
-                  AppButton(
-                    onPress: widget.onRemove,
-                    variant: AppButtonVariant.ghost,
-                    child: const Text('删除步骤'),
-                  ),
-                ],
+              QuietAction(
+                label: '删除步骤',
+                onTap: widget.onRemove,
+                color: colors.danger,
               ),
             ],
           ),
-        ),
+        ],
       ),
     );
   }

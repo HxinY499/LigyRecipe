@@ -38,10 +38,32 @@ class CookLogListScreen extends ConsumerWidget {
                   ),
                 );
               }
-              return SliverList.separated(
-                itemCount: rows.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 10),
-                itemBuilder: (context, index) => _LogCard(item: rows[index]),
+              return SliverList.list(
+                children: [
+                  for (var index = 0; index < rows.length; index++) ...[
+                    if (index == 0 ||
+                        rows[index].cookedOn.year !=
+                            rows[index - 1].cookedOn.year ||
+                        rows[index].cookedOn.month !=
+                            rows[index - 1].cookedOn.month)
+                      Padding(
+                        padding: EdgeInsets.only(
+                          top: index == 0 ? 4 : 20,
+                          bottom: 12,
+                        ),
+                        child: Text(
+                          '${rows[index].cookedOn.year}年${rows[index].cookedOn.month}月',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: context.colors.muted,
+                          ),
+                        ),
+                      ),
+                    _LogCard(item: rows[index]),
+                    const SizedBox(height: 12),
+                  ],
+                ],
               );
             },
           ),
@@ -51,14 +73,15 @@ class CookLogListScreen extends ConsumerWidget {
   }
 }
 
-class _LogCard extends StatelessWidget {
+class _LogCard extends ConsumerWidget {
   const _LogCard({required this.item});
 
   final CookLogListItem item;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.colors;
+    final storage = ref.watch(imageStorageProvider);
     return Material(
       color: colors.surface,
       shape: context.radii.cardShape(),
@@ -73,51 +96,65 @@ class _LogCard extends StatelessWidget {
         },
         child: Padding(
           padding: const EdgeInsets.all(14),
-          child: Column(
+          child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                '${formatDay(item.cookedOn)} ${formatWeekday(item.cookedOn)}',
-                style: TextStyle(fontSize: 12, color: colors.muted),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                item.recipeName,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: colors.ink,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                tastinessLabel(item.tastiness),
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: colors.primary,
-                ),
-              ),
-              if (item.changes.isNotEmpty) ...[
-                const SizedBox(height: 6),
-                Text(
-                  item.changes,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 14,
-                    height: 1.4,
-                    color: colors.ink,
+              ClipRRect(
+                borderRadius: context.radii.blockAll,
+                child: SizedBox(
+                  width: 88,
+                  height: 88,
+                  child: DishArtwork(
+                    name: item.recipeName,
+                    storage: storage,
+                    imagePath: item.coverPath,
                   ),
                 ),
-              ],
-              if (item.photoCount > 0) ...[
-                const SizedBox(height: 6),
-                Text(
-                  '${item.photoCount} 张照片',
-                  style: TextStyle(fontSize: 12, color: colors.muted),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${formatDay(item.cookedOn)} ${formatWeekday(item.cookedOn)}',
+                      style: TextStyle(fontSize: 13, color: colors.muted),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      item.recipeName,
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        height: 1.2,
+                        color: colors.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      tastinessLabel(item.tastiness),
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: colors.ink,
+                      ),
+                    ),
+                    if (item.changes.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        item.changes,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 15,
+                          height: 1.45,
+                          color: colors.muted,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
-              ],
+              ),
             ],
           ),
         ),

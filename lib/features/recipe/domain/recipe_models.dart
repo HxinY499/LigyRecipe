@@ -233,6 +233,7 @@ class CookLogListItem {
     required this.tastiness,
     required this.changes,
     required this.photoCount,
+    this.coverPath,
   });
 
   final String id;
@@ -242,6 +243,7 @@ class CookLogListItem {
   final int tastiness;
   final String changes;
   final int photoCount;
+  final String? coverPath;
 }
 
 String dayKey(DateTime value) {

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
 
+import '../../../core/media/image_storage.dart';
 import '../../../core/source/source_link.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../shared/widgets/local_image.dart';
 import '../domain/recipe_models.dart';
 
 class SectionHeading extends StatelessWidget {
@@ -13,12 +15,13 @@ class SectionHeading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: 8, bottom: 8),
+      padding: const EdgeInsets.only(top: 28, bottom: 12),
       child: Text(
         text,
         style: TextStyle(
-          fontSize: 16,
+          fontSize: 20,
           fontWeight: FontWeight.w700,
+          height: 1.2,
           color: context.colors.ink,
         ),
       ),
@@ -78,7 +81,11 @@ class StatusText extends StatelessWidget {
     ];
     return Text(
       parts.isEmpty ? '未标记' : parts.join(' · '),
-      style: TextStyle(fontSize: 12, color: context.colors.primary),
+      style: TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w500,
+        color: context.colors.muted,
+      ),
     );
   }
 }
@@ -98,34 +105,157 @@ class FilterChipButton extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    this.strong = false,
   });
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
 
+  /// 选中时铺实心主色。列表的状态筛选用这一档。
+  /// 其余选中态只用浅底，避免一屏里同时出现很多实心色块。
+  final bool strong;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final background = selected
+        ? (strong ? colors.primary : colors.primarySoft)
+        : (strong ? colors.fill : Colors.transparent);
+    final foreground = selected
+        ? (strong ? colors.onAction : colors.primary)
+        : (strong ? colors.ink : colors.muted);
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: Material(
-        color: selected ? colors.primary : colors.fill,
+        color: background,
         borderRadius: context.radii.chipAll,
         child: InkWell(
           onTap: onTap,
           borderRadius: context.radii.chipAll,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+            padding: EdgeInsets.symmetric(
+              horizontal: strong ? 12 : 10,
+              vertical: strong ? 7 : 6,
+            ),
             child: Text(
               label,
               style: TextStyle(
                 fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: selected ? colors.onAction : colors.ink,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                color: foreground,
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 没有成品图时的封面：暖色块加大字，而不是一枚小图标。
+class DishArtwork extends StatelessWidget {
+  const DishArtwork({
+    super.key,
+    required this.name,
+    this.storage,
+    this.imagePath,
+  });
+
+  final String name;
+  final ImageStorage? storage;
+  final String? imagePath;
+
+  @override
+  Widget build(BuildContext context) {
+    final path = imagePath;
+    final store = storage;
+    if (path != null && store != null) {
+      return LocalImage(storage: store, relativePath: path);
+    }
+    final colors = context.colors;
+    final title = name.trim().isEmpty ? '菜' : name.trim();
+    final mark = title.substring(0, 1);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color.lerp(colors.primarySoft, colors.surface, 0.2)!,
+            Color.lerp(
+              colors.primary,
+              colors.canvasBase,
+              colors.isDark ? 0.42 : 0.76,
+            )!,
+          ],
+        ),
+      ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Align(
+            alignment: Alignment.bottomRight,
+            child: Padding(
+              padding: const EdgeInsets.only(right: 8, bottom: 4),
+              child: Text(
+                mark,
+                style: TextStyle(
+                  fontSize: 88,
+                  height: 1,
+                  fontWeight: FontWeight.w700,
+                  color: colors.ink.withValues(
+                    alpha: colors.isDark ? 0.14 : 0.07,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 次级操作：一行字，不铺满宽度，也不占实心色。
+class QuietAction extends StatelessWidget {
+  const QuietAction({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.icon,
+    this.color,
+  });
+
+  final String label;
+  final VoidCallback? onTap;
+  final IconData? icon;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = color ?? context.colors.ink;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: context.radii.chipAll,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 8),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[
+              Icon(icon, size: 16, color: ink),
+              const SizedBox(width: 4),
+            ],
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: ink,
+              ),
+            ),
+          ],
         ),
       ),
     );

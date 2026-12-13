@@ -83,29 +83,30 @@ class _DetailBody extends ConsumerWidget {
           padding: EdgeInsets.fromLTRB(16, 4, 16, bottom),
           sliver: SliverList.list(
             children: [
-              if (recipe.coverPath != null) ...[
-                ClipRRect(
-                  borderRadius: context.radii.cardAll,
-                  child: AspectRatio(
-                    aspectRatio: 4 / 3,
-                    child: GestureDetector(
-                      onTap: () => _openPhoto(context, ref, recipe.coverPath!),
-                      child: LocalImage(
-                        storage: storage,
-                        relativePath: recipe.coverPath!,
-                      ),
+              ClipRRect(
+                borderRadius: context.radii.cardAll,
+                child: AspectRatio(
+                  aspectRatio: 4 / 3,
+                  child: GestureDetector(
+                    onTap: recipe.coverPath == null
+                        ? null
+                        : () => _openPhoto(context, ref, recipe.coverPath!),
+                    child: DishArtwork(
+                      name: recipe.name,
+                      storage: storage,
+                      imagePath: recipe.coverPath,
                     ),
                   ),
                 ),
-                const SizedBox(height: 14),
-              ],
+              ),
+              const SizedBox(height: 18),
               Text(
                 recipe.name,
                 style: TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w800,
+                  fontSize: 32,
+                  fontWeight: FontWeight.w700,
                   color: colors.ink,
-                  height: 1.2,
+                  height: 1.15,
                 ),
               ),
               const SizedBox(height: 6),
@@ -167,12 +168,12 @@ class _DetailBody extends ConsumerWidget {
                         Expanded(
                           child: Text(
                             item.name,
-                            style: TextStyle(fontSize: 15, color: colors.ink),
+                            style: TextStyle(fontSize: 16, color: colors.ink),
                           ),
                         ),
                         Text(
                           item.amount.isEmpty ? '用量未填' : item.amount,
-                          style: TextStyle(fontSize: 14, color: colors.muted),
+                          style: TextStyle(fontSize: 15, color: colors.muted),
                         ),
                       ],
                     ),
@@ -187,18 +188,17 @@ class _DetailBody extends ConsumerWidget {
               if (detail.sources.isEmpty)
                 Text('还没有外部链接', style: TextStyle(color: colors.muted)),
               for (final source in detail.sources) _SourceTile(source: source),
-              const SizedBox(height: 8),
-              AppButton(
-                onPress: () {
+              QuietAction(
+                label: '添加来源',
+                icon: FLucideIcons.link,
+                color: colors.muted,
+                onTap: () {
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => SourceEditorPage(recipeId: recipe.id),
                     ),
                   );
                 },
-                variant: AppButtonVariant.secondary,
-                prefix: const Icon(FLucideIcons.link),
-                child: const Text('添加来源'),
               ),
               const SectionHeading('做菜记录'),
               if (detail.logs.isEmpty)
@@ -288,19 +288,19 @@ class _StepTile extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 26,
-            height: 26,
+            width: 28,
+            height: 28,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: colors.primarySoft,
+              color: colors.fill,
               shape: BoxShape.circle,
             ),
             child: Text(
               '${index + 1}',
               style: TextStyle(
-                fontSize: 13,
+                fontSize: 14,
                 fontWeight: FontWeight.w700,
-                color: colors.primary,
+                color: colors.ink,
               ),
             ),
           ),
@@ -312,8 +312,8 @@ class _StepTile extends ConsumerWidget {
                 Text(
                   step.instruction,
                   style: TextStyle(
-                    fontSize: 15,
-                    height: 1.45,
+                    fontSize: 16,
+                    height: 1.5,
                     color: colors.ink,
                   ),
                 ),
@@ -334,19 +334,17 @@ class _StepTile extends ConsumerWidget {
                     ),
                   ),
                 ],
-                if (timer != null) ...[
-                  const SizedBox(height: 8),
-                  AppButton(
-                    onPress: () => showStepTimer(
+                if (timer != null)
+                  QuietAction(
+                    label: '计时 $timer 分钟',
+                    icon: FLucideIcons.timer,
+                    color: colors.muted,
+                    onTap: () => showStepTimer(
                       context,
                       minutes: timer,
                       title: '第 ${index + 1} 步',
                     ),
-                    variant: AppButtonVariant.outline,
-                    prefix: const Icon(FLucideIcons.timer),
-                    child: Text('计时 $timer 分钟'),
                   ),
-                ],
               ],
             ),
           ),
@@ -480,7 +478,7 @@ class _LogTile extends ConsumerWidget {
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: colors.primary,
+                      color: colors.ink,
                     ),
                   ),
                   AppHeaderAction(

@@ -84,17 +84,30 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
 
     expect(find.text('番茄炒蛋'), findsOneWidget);
+    await tester.ensureVisible(find.text('番茄炒蛋'));
+    await tester.pump();
     await tester.tap(find.text('番茄炒蛋'));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 400));
 
+    Future<void> show(String text) => tester.scrollUntilVisible(
+      find.text(text),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+
+    await show('食材');
     expect(find.text('食材'), findsOneWidget);
     expect(find.text('鸡蛋'), findsOneWidget);
     expect(find.text('3 个'), findsOneWidget);
+    await show('先把鸡蛋炒散');
     expect(find.text('先把鸡蛋炒散'), findsOneWidget);
+    await show('计时 2 分钟');
     expect(find.text('计时 2 分钟'), findsOneWidget);
+    await show('家常番茄炒蛋');
     expect(find.text('家常番茄炒蛋'), findsOneWidget);
     expect(find.text('小红书'), findsOneWidget);
+    await show('番茄多放了一个');
     expect(find.text('番茄多放了一个'), findsOneWidget);
     expect(find.text('特别好吃'), findsOneWidget);
 

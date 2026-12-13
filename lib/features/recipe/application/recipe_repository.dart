@@ -160,6 +160,7 @@ class RecipeRepository {
     if (logs.isEmpty) return const [];
     final recipes = await _db.select(_db.recipes).get();
     final names = {for (final recipe in recipes) recipe.id: recipe.name};
+    final covers = {for (final recipe in recipes) recipe.id: recipe.coverPath};
     final photos = await (_db.select(
       _db.cookLogPhotos,
     )..where((row) => row.cookLogId.isIn(logs.map((log) => log.id)))).get();
@@ -177,6 +178,7 @@ class RecipeRepository {
           tastiness: log.tastiness,
           changes: log.changes,
           photoCount: counts[log.id] ?? 0,
+          coverPath: covers[log.recipeId],
         ),
     ];
   }
