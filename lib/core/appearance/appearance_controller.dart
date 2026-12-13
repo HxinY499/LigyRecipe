@@ -15,6 +15,10 @@ import 'appearance_preset.dart';
 /// 整套外观配置的落盘 key。
 const appearancePrefsKey = 'appearance_config';
 
+/// 第一版把没改过的强调色写成 `blue`。这个标记记下「已经把那份默认值换成陶土」，
+/// 之后用户再选蓝会留下。
+const _warmAccentMigratedKey = 'appearance_warm_accent_migrated';
+
 /// 合并之前每一项各占一个 key 的旧格式。
 ///
 /// 只在新 key 不存在时读一次（首次升级），读完把整套写进新 key 并**删掉**旧 key。
@@ -238,11 +242,31 @@ class AppearanceController extends Notifier<AppearanceConfig> {
 /// 不必先建一个 ProviderContainer。
 Future<AppearanceConfig> loadAppearanceConfig(SharedPreferences prefs) async {
   final raw = prefs.getString(appearancePrefsKey);
-  if (raw != null) return AppearanceConfig.decode(raw);
+  if (raw != null) {
+    final decoded = AppearanceConfig.decode(raw);
+    return _migrateWarmAccent(prefs, decoded);
+  }
   final migrated = _migrateLegacy(prefs);
   await prefs.setString(appearancePrefsKey, migrated.encode());
+  await prefs.setBool(_warmAccentMigratedKey, true);
   await _clearLegacy(prefs);
   return migrated;
+}
+
+/// 只在第一次读到旧默认蓝时换成陶土，并记下已经迁过。
+Future<AppearanceConfig> _migrateWarmAccent(
+  SharedPreferences prefs,
+  AppearanceConfig config,
+) async {
+  if (prefs.getBool(_warmAccentMigratedKey) == true) return config;
+  final next = config.accent == const AccentChoice.preset(AppAccent.blue)
+      ? config.copyWith(accent: AccentChoice.initial)
+      : config;
+  if (next != config) {
+    await prefs.setString(appearancePrefsKey, next.encode());
+  }
+  await prefs.setBool(_warmAccentMigratedKey, true);
+  return next;
 }
 
 /// 把旧的七个 key 拼成一套配置。缺哪个就用哪个的默认值——

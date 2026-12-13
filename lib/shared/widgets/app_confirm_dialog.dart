@@ -18,7 +18,7 @@ Future<bool> showAppConfirmDialog(
   String confirmLabel = '确定',
   String cancelLabel = '取消',
 
-  /// 「确定」的语义色。删除类操作传危险红（默认），其余可传品牌蓝。
+  /// 「确定」的语义色。删除类操作传危险红（默认），其余可传主题色。
   ///
   /// 缺省值只能写 null 再在 builder 里解析：色板改成 [ThemeExtension] 之后
   /// 危险红不再是编译期常量，没法直接当默认参数值。
@@ -92,7 +92,7 @@ class AppConfirmButtons extends StatelessWidget {
   final String cancelLabel;
   final VoidCallback? onCancel;
 
-  /// 主操作底色。不传则用品牌蓝。
+  /// 主操作底色。不传则用主题色。
   final Color? accent;
 
   @override

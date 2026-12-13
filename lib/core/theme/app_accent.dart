@@ -7,6 +7,7 @@ import 'color_shift.dart';
 /// 手挑而不是从某支基色算出来的：`light` / `dark` 两支是分别为「压在白底上」
 /// 和「压在深底上」挑的，深色那支必须更亮，否则会糊进深页面。
 enum AppAccent {
+  clay('陶', Color(0xFFCC6234), Color(0xFFE89262)),
   blue('蓝', Color(0xFF5190F2), Color(0xFF6FA5F5)),
   teal('青', Color(0xFF2A9B94), Color(0xFF4DB8B0)),
   indigo('靛', Color(0xFF5C6AE8), Color(0xFF8894F5)),
@@ -31,11 +32,12 @@ enum AppAccent {
     for (final value in AppAccent.values) {
       if (value.name == name) return value;
     }
-    return AppAccent.blue;
+    return AppAccent.clay;
   }
 }
 
-/// 自选色的深浅：六个预设主色的**平均相对亮度**（浅 0.238 / 深 0.361）。
+/// 自选色的深浅钉在能同时压住白字、又在深底上看得见的中间档
+/// （浅 0.238 / 深 0.361）。
 ///
 /// 深浅不交给用户调，只开放色相和饱和度。主色要同时压得住白字（浅色皮肤下的
 /// FAB、强调按钮）又要在深底上看得见，明度一旦开放，一支太浅的黄或太深的靛
@@ -59,7 +61,7 @@ Color customAccentPrimary({
   brightness == Brightness.dark ? _customDarkLuminance : _customLightLuminance,
 );
 
-/// 用户选定的强调色：六个 [AppAccent] 预设之一，或自选色相 + 饱和度。
+/// 用户选定的强调色：[AppAccent] 预设之一，或自选色相 + 饱和度。
 ///
 /// 预设仍然留着，不是因为自选做不到同样的颜色，而是「快选」和「细调」是两种
 /// 需求：多数人只想一眼挑一个不难看的，不想调两条滑杆。
@@ -76,7 +78,7 @@ class AccentChoice {
       _customSaturation = saturation;
 
   /// 冷启动、以及读盘拿到脏数据时的默认值。
-  static const initial = AccentChoice.preset(AppAccent.blue);
+  static const initial = AccentChoice.preset(AppAccent.clay);
 
   final AppAccent? _preset;
 

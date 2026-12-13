@@ -69,7 +69,7 @@ class AppColors extends ThemeExtension<AppColors> {
   /// - 收支换向只是把两组已经定好的颜色对调，放最后最省事，也保证
   ///   [danger] / [success] 不被任何一步碰到。
   ///
-  /// 默认蓝 + 全默认档时直接返回 [light] / [dark] 常量实例——测试和缓存
+  /// 默认陶土 + 全默认档时直接返回 [light] / [dark] 常量实例——测试和缓存
   /// 都按引用比较。
   static AppColors resolve(
     Brightness brightness, [
@@ -83,27 +83,27 @@ class AppColors extends ThemeExtension<AppColors> {
     if (config.heroStyle != HeroCardStyle.fallback) {
       base = base.copyWith(heroStyle: config.heroStyle);
     }
-    if (config.accent.preset != AppAccent.blue) {
+    if (config.accent.preset != AppAccent.clay) {
       base = base.withAccent(config.accent.primaryOf(brightness));
     }
     if (config.signPalette.isReversed) base = base.withReversedSigns();
     return base;
   }
 
-  /// 浅色：奶白页底 + 纯白卡片，文字用带绿的深墨色。
+  /// 浅色：暖米页底 + 暖白卡片，文字用偏棕的深墨色。
   static const light = AppColors(
     brightness: Brightness.light,
-    ink: Color(0xFF17211E),
-    muted: Color(0xFF606D6A),
-    inactive: Color(0xFF828E8B),
-    faint: Color(0xFFC2CBC6),
-    canvasBase: Color(0xFFF4F6F6),
-    surface: Color(0xFFFFFFFF),
-    line: Color(0xFFDCE2E1),
-    lineSoft: Color(0xFFE9EDEC),
-    fill: Color(0xFFF0F3F3),
-    primary: Color(0xFF5190F2),
-    primarySoft: Color(0xFFE3EDFD),
+    ink: Color(0xFF2C221C),
+    muted: Color(0xFF6F5E53),
+    inactive: Color(0xFF9A887A),
+    faint: Color(0xFFCDBBAE),
+    canvasBase: Color(0xFFF6F1EA),
+    surface: Color(0xFFFFFCF8),
+    line: Color(0xFFE4D3C4),
+    lineSoft: Color(0xFFF0E4D8),
+    fill: Color(0xFFF3E9DF),
+    primary: Color(0xFFCC6234),
+    primarySoft: Color(0xFFF8E6D6),
     expense: Color(0xFFB74739),
     expenseSoft: Color(0xFFFCF1EF),
     income: Color(0xFF197458),
@@ -112,34 +112,34 @@ class AppColors extends ThemeExtension<AppColors> {
     dangerSoft: Color(0xFFF8E8E4),
     success: Color(0xFF2E7D32),
     accent: Color(0xFFE5A62E),
-    pressed: Color(0x0F5190F2),
-    ripple: Color(0x0A5190F2),
+    pressed: Color(0x0FCC6234),
+    ripple: Color(0x0ACC6234),
     barrier: Color(0x73000000),
     shadowCard: _shadowCardLight,
     shadowHeroPrimary: _shadowHeroPrimaryLight,
   );
 
-  /// 深色：沿用品牌 `ink` 的冷绿灰做中性轴，而不是纯黑/纯灰。
+  /// 深色：用暖棕做中性轴，而不是纯黑或冷灰。
   ///
   /// - 页底比卡片**更暗**（`canvas` < `surface`）：深色下阴影几乎不可见，
   ///   卡片只能靠自身更亮才浮得起来，这与浅色模式的逻辑正好相反。
-  /// - 品牌蓝、支出红、收入绿全部提亮：原色值是为白底挑的，压在深底上
+  /// - 陶土色、支出红、收入绿全部提亮：原色值是为浅底挑的，压在深底上
   ///   对比度不足，文字会糊进背景。
   /// - `pressed` / `ripple` 的透明度要比浅色高一档：深底上 6% 的叠加层
   ///   等于没有反馈。
   static const dark = AppColors(
     brightness: Brightness.dark,
-    ink: Color(0xFFE9EFEC),
-    muted: Color(0xFFA0ABA6),
-    inactive: Color(0xFF79837E),
-    faint: Color(0xFF5C6661),
-    canvasBase: Color(0xFF101413),
-    surface: Color(0xFF1B2120),
-    line: Color(0xFF333B39),
-    lineSoft: Color(0xFF29302F),
-    fill: Color(0xFF262E2C),
-    primary: Color(0xFF6FA5F5),
-    primarySoft: Color(0xFF1E2C41),
+    ink: Color(0xFFF6EEE6),
+    muted: Color(0xFFC4B2A4),
+    inactive: Color(0xFF8C7B6E),
+    faint: Color(0xFF6E5E52),
+    canvasBase: Color(0xFF16110E),
+    surface: Color(0xFF241C17),
+    line: Color(0xFF3F342C),
+    lineSoft: Color(0xFF312820),
+    fill: Color(0xFF2E261F),
+    primary: Color(0xFFE89262),
+    primarySoft: Color(0xFF3E2C22),
     expense: Color(0xFFF19786),
     expenseSoft: Color(0xFF342827),
     income: Color(0xFF79D4B2),
@@ -148,8 +148,8 @@ class AppColors extends ThemeExtension<AppColors> {
     dangerSoft: Color(0xFF37231F),
     success: Color(0xFF6BBE70),
     accent: Color(0xFFE9B44C),
-    pressed: Color(0x1F6FA5F5),
-    ripple: Color(0x146FA5F5),
+    pressed: Color(0x1FE89262),
+    ripple: Color(0x14E89262),
     barrier: Color(0x99000000),
     shadowCard: _shadowCardDark,
     shadowHeroPrimary: _shadowHeroPrimaryDark,
@@ -164,7 +164,7 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color muted;
 
   /// 未选中态图标 / 文字：比 [muted] 更低饱和。
-  /// [muted] 偏绿灰，用在小字上会发脏。
+  /// [muted] 偏暖灰，用在小字上会发脏。
   final Color inactive;
 
   /// 最弱的图标色：行尾 chevron 这类「在那里但不该抢眼」的元素。
@@ -219,14 +219,14 @@ class AppColors extends ThemeExtension<AppColors> {
   /// 列表项按下时的浅底反馈。
   ///
   /// 白面卡片上的点击反馈：太重会像「选中态」，太轻则等于没有。
-  /// 这里取品牌蓝的极低透明度版本，按下时是一层几乎无色的冷灰，
-  /// 既能确认「按到了」，又不会在快速滑动列表时闪出一片蓝。
+  /// 这里取陶土色的极低透明度版本，按下时是一层几乎无色的暖灰，
+  /// 既能确认「按到了」，又不会在快速滑动列表时闪出一片橙。
   final Color pressed;
 
   /// 水波扩散色：比 [pressed] 更淡。
   ///
   /// 水波是动态扩散的，视觉上比静态高亮更「抓眼」，
-  /// 因此必须比按下底色更淡，否则点一下会像炸开一朵蓝花。
+  /// 因此必须比按下底色更淡，否则点一下会像炸开一朵橙色。
   final Color ripple;
 
   /// 模态遮罩色。深色模式要更重，否则浅色浮层压不住同样深的页面。
@@ -408,16 +408,16 @@ class AppColors extends ThemeExtension<AppColors> {
   /// 只动中性轴那五个值，主色 / 收支色 / 阴影一律不碰：纯黑档要的是「页底更黑」，
   /// 不是「整套配色重做」。
   ///
-  /// 卡片没有跟着压到纯黑（`#0B0F0E` 而不是 `#000000`）：深色下卡片是靠自己
+  /// 卡片没有跟着压到纯黑（`#120E0B` 而不是 `#000000`）：深色下卡片是靠自己
   /// 比页底更亮才浮起来的（阴影在深底上几乎不可见），页底和卡片同为纯黑会让
   /// 整页糊成一片，反而看不出有卡片。分割线同理要跟着抬一档，
-  /// 否则纯黑底上 `#2E3633` 的线会变成三条抢眼的亮痕。
+  /// 否则纯黑底上 `#3F342C` 的线会变成三条抢眼的亮痕。
   AppColors withTrueBlack() => copyWith(
     canvasBase: const Color(0xFF000000),
-    surface: const Color(0xFF0B0F0E),
-    line: const Color(0xFF232A28),
-    lineSoft: const Color(0xFF181E1C),
-    fill: const Color(0xFF161C1A),
+    surface: const Color(0xFF120E0B),
+    line: const Color(0xFF2A221C),
+    lineSoft: const Color(0xFF1C1612),
+    fill: const Color(0xFF18130F),
   );
 
   /// 对调支出色与收入色。见 [SignPalette]。
@@ -555,11 +555,11 @@ class AppColors extends ThemeExtension<AppColors> {
   }
 }
 
-/// 色值用带蓝的深灰 `#101828` 而不是纯黑——纯黑阴影在浅灰底上会发脏，
-/// 略带冷色调更接近真实环境光。
+/// 色值用暖棕 `#2A1A12` 而不是纯黑——纯黑阴影在暖米底上会发脏，
+/// 略带暖色调更接近灶台边的环境光。
 const _shadowCardLight = [
-  BoxShadow(color: Color(0x08101828), offset: Offset(0, 1), blurRadius: 2),
-  BoxShadow(color: Color(0x07101828), offset: Offset(0, 4), blurRadius: 14),
+  BoxShadow(color: Color(0x082A1A12), offset: Offset(0, 1), blurRadius: 2),
+  BoxShadow(color: Color(0x072A1A12), offset: Offset(0, 4), blurRadius: 14),
 ];
 
 /// 深色下提高近层阴影的对比度，保留卡片边界。
@@ -568,12 +568,12 @@ const _shadowCardDark = [
   BoxShadow(color: Color(0x29000000), offset: Offset(0, 4), blurRadius: 14),
 ];
 
-/// Hero 卡的手挑色停（默认蓝）。见 [AppColors.heroGradient]。
+/// Hero 卡的手挑色停（默认陶土）。见 [AppColors.heroGradient]。
 /// 最亮一端给高光留出余量；纯色档直接复用中间色。
 const _heroGradientLight = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
-  colors: [Color(0xFF335D9D), Color(0xFF294D85), Color(0xFF233E67)],
+  colors: [Color(0xFFA04E30), Color(0xFF864028), Color(0xFF6A3220)],
   stops: [0.0, 0.55, 1.0],
 );
 
@@ -581,19 +581,19 @@ const _heroGradientLight = LinearGradient(
 const _heroGradientDark = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
-  colors: [Color(0xFF2B4D7E), Color(0xFF223E66), Color(0xFF1B304E)],
+  colors: [Color(0xFF8A4128), Color(0xFF6E3420), Color(0xFF542818)],
   stops: [0.0, 0.55, 1.0],
 );
 
 const _shadowHeroPrimaryLight = [
-  BoxShadow(color: Color(0x195190F2), offset: Offset(0, 5), blurRadius: 16),
-  BoxShadow(color: Color(0x105190F2), offset: Offset(0, 1), blurRadius: 3),
+  BoxShadow(color: Color(0x19CC6234), offset: Offset(0, 5), blurRadius: 16),
+  BoxShadow(color: Color(0x10CC6234), offset: Offset(0, 1), blurRadius: 3),
 ];
 
 /// 深色下彩色光晕要收一半：深底上的高饱和光晕会糊成一团发光的雾。
 const _shadowHeroPrimaryDark = [
-  BoxShadow(color: Color(0x0D6FA5F5), offset: Offset(0, 5), blurRadius: 16),
-  BoxShadow(color: Color(0x086FA5F5), offset: Offset(0, 1), blurRadius: 3),
+  BoxShadow(color: Color(0x0DE89262), offset: Offset(0, 5), blurRadius: 16),
+  BoxShadow(color: Color(0x08E89262), offset: Offset(0, 1), blurRadius: 3),
 ];
 
 /// 取色板 / 圆角阶梯的终端写法：`context.colors.ink`、`context.radii.card`。

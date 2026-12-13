@@ -90,7 +90,7 @@ const kAppearancePresets = <AppearancePreset>[
   AppearancePreset(
     label: '素白',
     themeMode: AppThemeMode.light,
-    accent: AccentChoice.preset(AppAccent.blue),
+    accent: AccentChoice.preset(AppAccent.clay),
     corner: AppCornerStyle.standard,
     density: AppDensityLevel.standard,
     heroStyle: HeroCardStyle.gradient,
