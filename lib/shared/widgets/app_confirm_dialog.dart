@@ -131,7 +131,7 @@ class AppConfirmButtons extends StatelessWidget {
             child: FilledButton(
               onPressed: onCancel,
               style: FilledButton.styleFrom(
-                backgroundColor: colors.fill,
+                backgroundColor: colors.controlFill,
                 foregroundColor: colors.ink,
                 elevation: 0,
                 padding: padding,

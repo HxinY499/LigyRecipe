@@ -267,8 +267,9 @@ class _StepTile extends ConsumerWidget {
             height: 28,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: colors.fill,
+              color: colors.canvasBase,
               shape: BoxShape.circle,
+              border: Border.all(color: colors.line),
             ),
             child: Text(
               '${index + 1}',
@@ -340,8 +341,10 @@ class _SourceTile extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
-        color: colors.surface,
-        shape: context.radii.cardShape(),
+        color: Colors.transparent,
+        shape: context.radii.cardShape(
+          side: const BorderSide(color: dishCardBorder),
+        ),
         child: InkWell(
           customBorder: context.radii.cardShape(),
           onTap: () => _open(context, ref),
@@ -429,8 +432,10 @@ class _LogTile extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
-        color: colors.fill,
-        shape: context.radii.cardShape(),
+        color: Colors.transparent,
+        shape: context.radii.cardShape(
+          side: const BorderSide(color: dishCardBorder),
+        ),
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Column(

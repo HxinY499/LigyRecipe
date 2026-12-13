@@ -42,8 +42,8 @@ class CategoryIconBadge extends StatelessWidget {
     required AppColors colors,
     this.diameter = small,
   }) : color = colors.muted,
-       background = colors.fill,
-       side = BorderSide.none,
+       background = colors.canvasBase,
+       side = BorderSide(color: colors.line),
        selected = false;
 
   /// 一屏主内容里的底座：明细页账单行、记账页分类网格。

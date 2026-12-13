@@ -136,11 +136,9 @@ class _CategoryRail extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final top = MediaQuery.paddingOf(context).top + 28;
-    final rail = Color.lerp(
-      colors.canvasBase,
-      colors.ink,
-      colors.isDark ? 0.12 : 0.045,
-    )!;
+    final rail = colors.isDark
+        ? Color.lerp(colors.canvasBase, colors.ink, 0.12)!
+        : colors.canvasBase;
     return ColoredBox(
       color: rail,
       child: SizedBox(

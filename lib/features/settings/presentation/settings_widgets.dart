@@ -61,7 +61,7 @@ class SettingsCard extends StatelessWidget {
     final colors = context.colors;
     return Material(
       color: colors.surface,
-      shape: context.radii.cardShape(),
+      shape: context.radii.cardShape(side: BorderSide(color: colors.line)),
       clipBehavior: Clip.antiAlias,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -148,8 +148,15 @@ class SettingsItem extends StatelessWidget {
                 height: 32,
                 decoration: mark == null
                     ? BoxDecoration(
-                        color: accent || selected ? colors.action : colors.fill,
+                        color: accent || selected
+                            ? colors.action
+                            : colors.canvasBase,
                         borderRadius: context.radii.chipAll,
+                        border: Border.all(
+                          color: accent || selected
+                              ? colors.action
+                              : colors.line,
+                        ),
                       )
                     : null,
                 alignment: Alignment.center,
@@ -261,8 +268,9 @@ class SettingsToggleTrack extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(kTogglePadding),
       decoration: BoxDecoration(
-        color: colors.fill,
+        color: colors.canvasBase,
         borderRadius: BorderRadius.circular(trackRadius),
+        border: Border.all(color: colors.line),
       ),
       child: Stack(
         children: [

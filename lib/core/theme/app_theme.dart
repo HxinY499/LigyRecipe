@@ -90,7 +90,7 @@ class AppColors extends ThemeExtension<AppColors> {
     return base;
   }
 
-  /// 浅色：白页底，卡片略暖，文字用偏棕的深墨色。
+  /// 浅色：页底、卡片和输入框都是纯白，靠描边分开。文字用偏棕的深墨色。
   static const light = AppColors(
     brightness: Brightness.light,
     ink: Color(0xFF2C221C),
@@ -98,10 +98,10 @@ class AppColors extends ThemeExtension<AppColors> {
     inactive: Color(0xFF9A887A),
     faint: Color(0xFFCDBBAE),
     canvasBase: Color(0xFFFFFFFF),
-    surface: Color(0xFFFFFCF8),
+    surface: Color(0xFFFFFFFF),
     line: Color(0xFFE4D3C4),
     lineSoft: Color(0xFFF0E4D8),
-    fill: Color(0xFFF3E9DF),
+    fill: Color(0xFFFFFFFF),
     primary: Color(0xFFCC6234),
     primarySoft: Color(0xFFF8E6D6),
     expense: Color(0xFFB74739),
@@ -256,6 +256,9 @@ class AppColors extends ThemeExtension<AppColors> {
   final bool hasWallpaper;
 
   bool get isDark => brightness == Brightness.dark;
+
+  /// 按钮和滚轮选中条的中性底。浅色页面底改成纯白之后，这两处仍用原来的暖灰。
+  Color get controlFill => isDark ? fill : const Color(0xFFF3E9DF);
 
   /// 页面底色。
   ///
@@ -806,7 +809,7 @@ FThemeData buildForuiTheme({
       primaryForeground: dark ? resolved.canvasBase : Colors.white,
       secondary: resolved.primarySoft,
       secondaryForeground: resolved.primary,
-      muted: resolved.fill,
+      muted: resolved.controlFill,
       mutedForeground: resolved.muted,
       destructive: resolved.danger,
       destructiveForeground: dark ? resolved.canvasBase : Colors.white,

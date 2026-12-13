@@ -626,8 +626,11 @@ class _GarnishColumn extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
-        color: chosen ? colors.primarySoft : colors.fill,
-        borderRadius: context.radii.chipAll,
+        color: chosen ? colors.primarySoft : colors.canvasBase,
+        shape: RoundedRectangleBorder(
+          borderRadius: context.radii.chipAll,
+          side: BorderSide(color: chosen ? colors.primary : dishCardBorder),
+        ),
         child: InkWell(
           onTap: () => onToggle(name),
           borderRadius: context.radii.chipAll,

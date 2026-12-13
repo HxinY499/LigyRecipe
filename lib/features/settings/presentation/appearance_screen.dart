@@ -400,6 +400,7 @@ class _AppearancePreview extends StatelessWidget {
             decoration: BoxDecoration(
               color: colors.surface,
               borderRadius: radii.cardAll,
+              border: Border.all(color: colors.line),
               boxShadow: colors.shadowCard,
             ),
             child: Row(
@@ -473,6 +474,7 @@ class _CornerCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: context.colors.surface,
         borderRadius: context.radii.cardAll,
+        border: Border.all(color: context.colors.line),
       ),
       child: Row(
         children: [
@@ -522,11 +524,11 @@ class _CornerOption extends StatelessWidget {
             curve: Curves.easeOutCubic,
             height: 34,
             decoration: BoxDecoration(
-              color: selected ? colors.primarySoft : colors.fill,
+              color: selected ? colors.primarySoft : colors.canvasBase,
               borderRadius: BorderRadius.circular(swatchRadius(style, 34)),
               border: Border.all(
-                color: selected ? colors.primary : Colors.transparent,
-                width: 1.5,
+                color: selected ? colors.primary : colors.line,
+                width: selected ? 1.5 : 1,
               ),
             ),
           ),

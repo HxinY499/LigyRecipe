@@ -244,8 +244,8 @@ class _ResolvedPreview extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return Material(
-      color: colors.fill,
-      shape: context.radii.cardShape(),
+      color: colors.canvasBase,
+      shape: context.radii.cardShape(side: BorderSide(color: colors.line)),
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(

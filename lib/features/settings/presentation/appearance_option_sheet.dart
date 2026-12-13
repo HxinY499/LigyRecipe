@@ -161,8 +161,11 @@ class _OptionRow<T> extends StatelessWidget {
                 height: 32,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: selected ? colors.primarySoft : colors.fill,
+                  color: selected ? colors.primarySoft : colors.canvasBase,
                   borderRadius: context.radii.chipAll,
+                  border: Border.all(
+                    color: selected ? colors.primary : colors.line,
+                  ),
                 ),
                 child: Icon(
                   icon,

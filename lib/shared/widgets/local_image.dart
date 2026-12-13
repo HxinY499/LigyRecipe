@@ -54,7 +54,7 @@ class _LocalImageState extends State<LocalImage> {
         final file = snapshot.data;
         if (file == null) {
           return ColoredBox(
-            color: colors.fill,
+            color: colors.canvasBase,
             child: const Center(child: Icon(FLucideIcons.image)),
           );
         }
@@ -63,7 +63,7 @@ class _LocalImageState extends State<LocalImage> {
           fit: widget.fit,
           errorBuilder: (_, _, _) {
             return ColoredBox(
-              color: colors.fill,
+              color: colors.canvasBase,
               child: const Center(child: Icon(FLucideIcons.imageOff)),
             );
           },
