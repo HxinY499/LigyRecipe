@@ -242,6 +242,7 @@ class _RecipeCard extends ConsumerWidget {
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ClipRRect(
                 borderRadius: context.radii.blockAll,
@@ -271,7 +272,16 @@ class _RecipeCard extends ConsumerWidget {
                         color: colors.ink,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 4),
+                    Text(
+                      '做过 ${summary.cookCount} 次',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: colors.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
                     DifficultyStars(
                       value: summary.difficulty,
                       size: 16,

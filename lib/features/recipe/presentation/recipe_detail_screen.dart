@@ -125,25 +125,24 @@ class _DetailBody extends ConsumerWidget {
                 value: recipe.taste,
                 starCount: tasteStarCount,
               ),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const SectionHeading('食材'),
-                        if (detail.ingredients.isEmpty)
-                          Text('还没有食材', style: TextStyle(color: colors.muted))
-                        else
-                          for (final item in detail.ingredients)
+              _SectionCard(
+                title: '食材',
+                child: detail.ingredients.isEmpty
+                    ? Text('还没有食材', style: TextStyle(color: colors.muted))
+                    : Column(
+                        children: [
+                          for (var i = 0; i < detail.ingredients.length; i++)
                             Padding(
-                              padding: const EdgeInsets.only(bottom: 8),
+                              padding: EdgeInsets.only(
+                                bottom: i == detail.ingredients.length - 1
+                                    ? 0
+                                    : 8,
+                              ),
                               child: Row(
                                 children: [
                                   Expanded(
                                     child: Text(
-                                      item.name,
+                                      detail.ingredients[i].name,
                                       style: TextStyle(
                                         fontSize: 16,
                                         color: colors.ink,
@@ -151,7 +150,9 @@ class _DetailBody extends ConsumerWidget {
                                     ),
                                   ),
                                   Text(
-                                    item.amount.isEmpty ? '用量未填' : item.amount,
+                                    detail.ingredients[i].amount.isEmpty
+                                        ? '用量未填'
+                                        : detail.ingredients[i].amount,
                                     style: TextStyle(
                                       fontSize: 15,
                                       color: colors.muted,
@@ -160,72 +161,101 @@ class _DetailBody extends ConsumerWidget {
                                 ],
                               ),
                             ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 20),
-                  SizedBox(
-                    width: 88,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const SectionHeading('小料'),
-                        if (detail.garnishes.isEmpty)
-                          Text('未选', style: TextStyle(color: colors.muted))
-                        else
-                          for (final name in detail.garnishes)
+                        ],
+                      ),
+              ),
+              _SectionCard(
+                title: '小料',
+                child: detail.garnishes.isEmpty
+                    ? Text('未选', style: TextStyle(color: colors.muted))
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          for (var i = 0; i < detail.garnishes.length; i++)
                             Padding(
-                              padding: const EdgeInsets.only(bottom: 8),
+                              padding: EdgeInsets.only(
+                                bottom: i == detail.garnishes.length - 1
+                                    ? 0
+                                    : 8,
+                              ),
                               child: Text(
-                                name,
+                                detail.garnishes[i],
                                 style: TextStyle(
                                   fontSize: 16,
                                   color: colors.ink,
                                 ),
                               ),
                             ),
-                      ],
-                    ),
-                  ),
-                ],
+                        ],
+                      ),
               ),
-              const SectionHeading('步骤'),
-              if (detail.steps.isEmpty)
-                Text('还没有步骤', style: TextStyle(color: colors.muted))
-              else
-                for (var i = 0; i < detail.steps.length; i++)
-                  _StepTile(index: i, step: detail.steps[i]),
-              const SectionHeading('教程来源'),
-              if (detail.sources.isEmpty)
-                Text('还没有外部链接', style: TextStyle(color: colors.muted)),
-              for (final source in detail.sources) _SourceTile(source: source),
-              QuietAction(
-                label: '添加来源',
-                icon: FLucideIcons.link,
-                color: colors.muted,
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => SourceEditorPage(recipeId: recipe.id),
-                    ),
-                  );
-                },
+              _SectionCard(
+                title: '步骤',
+                child: detail.steps.isEmpty
+                    ? Text('还没有步骤', style: TextStyle(color: colors.muted))
+                    : Column(
+                        children: [
+                          for (var i = 0; i < detail.steps.length; i++)
+                            _StepTile(index: i, step: detail.steps[i]),
+                        ],
+                      ),
               ),
-              const SectionHeading('做菜记录'),
-              if (detail.logs.isEmpty)
-                Text('还没有做过', style: TextStyle(color: colors.muted)),
-              for (final log in detail.logs) _LogTile(view: log),
-              const SizedBox(height: 8),
-              AppButton(
-                onPress: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => CookLogEditorScreen(recipeId: recipe.id),
+              _SectionCard(
+                title: '教程来源',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (detail.sources.isEmpty)
+                      Text('还没有外部链接', style: TextStyle(color: colors.muted)),
+                    for (final source in detail.sources)
+                      _SourceTile(source: source),
+                    QuietAction(
+                      label: '添加来源',
+                      icon: FLucideIcons.link,
+                      color: colors.muted,
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) =>
+                                SourceEditorPage(recipeId: recipe.id),
+                          ),
+                        );
+                      },
                     ),
-                  );
-                },
-                prefix: const Icon(FLucideIcons.notebookPen),
-                child: const Text('记一次'),
+                  ],
+                ),
+              ),
+              _SectionCard(
+                title: '做菜记录',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (detail.logs.isEmpty)
+                      Text('还没有做过', style: TextStyle(color: colors.muted)),
+                    for (var i = 0; i < detail.logs.length; i++) ...[
+                      if (i > 0)
+                        Divider(
+                          height: 20,
+                          thickness: 0.6,
+                          color: colors.lineSoft,
+                        ),
+                      _LogTile(view: detail.logs[i]),
+                    ],
+                    const SizedBox(height: 8),
+                    AppButton(
+                      onPress: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) =>
+                                CookLogEditorScreen(recipeId: recipe.id),
+                          ),
+                        );
+                      },
+                      prefix: const Icon(FLucideIcons.notebookPen),
+                      child: const Text('记一次'),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -246,6 +276,47 @@ class _DetailBody extends ConsumerWidget {
   }
 }
 
+class _SectionCard extends StatelessWidget {
+  const _SectionCard({required this.title, required this.child});
+
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Padding(
+      padding: const EdgeInsets.only(top: 14),
+      child: Material(
+        color: colors.canvasBase,
+        shape: context.radii.cardShape(
+          side: const BorderSide(color: dishCardBorder),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  height: 1.2,
+                  color: colors.ink,
+                ),
+              ),
+              const SizedBox(height: 12),
+              child,
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _StepTile extends ConsumerWidget {
   const _StepTile({required this.index, required this.step});
 
@@ -258,7 +329,7 @@ class _StepTile extends ConsumerWidget {
     final storage = ref.watch(imageStorageProvider);
     final timer = step.timerMinutes;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.only(bottom: 4),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -338,67 +409,57 @@ class _SourceTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.colors;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Material(
-        color: Colors.transparent,
-        shape: context.radii.cardShape(
-          side: const BorderSide(color: dishCardBorder),
-        ),
-        child: InkWell(
-          customBorder: context.radii.cardShape(),
-          onTap: () => _open(context, ref),
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    return InkWell(
+      onTap: () => _open(context, ref),
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               children: [
-                Row(
-                  children: [
-                    PlatformBadge(platform: source.platform),
-                    const Spacer(),
-                    AppHeaderAction(
-                      icon: FLucideIcons.trash2,
-                      tooltip: '删除来源',
-                      onTap: () async {
-                        final confirmed = await showAppConfirmDialog(
-                          context,
-                          message: '删除这条来源？',
-                          confirmLabel: '删除',
-                        );
-                        if (!confirmed) return;
-                        await ref
-                            .read(recipeRepositoryProvider)
-                            .deleteSource(source.id);
-                      },
-                    ),
-                  ],
+                PlatformBadge(platform: source.platform),
+                const Spacer(),
+                AppHeaderAction(
+                  icon: FLucideIcons.trash2,
+                  tooltip: '删除来源',
+                  onTap: () async {
+                    final confirmed = await showAppConfirmDialog(
+                      context,
+                      message: '删除这条来源？',
+                      confirmLabel: '删除',
+                    );
+                    if (!confirmed) return;
+                    await ref
+                        .read(recipeRepositoryProvider)
+                        .deleteSource(source.id);
+                  },
                 ),
-                Text(
-                  source.title,
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: colors.ink,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '页面 ${source.pageUrl}',
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12, color: colors.muted),
-                ),
-                if (source.shareUrl != source.pageUrl)
-                  Text(
-                    '原始 ${source.shareUrl}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 12, color: colors.inactive),
-                  ),
               ],
             ),
-          ),
+            Text(
+              source.title,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: colors.ink,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              '页面 ${source.pageUrl}',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 12, color: colors.muted),
+            ),
+            if (source.shareUrl != source.pageUrl)
+              Text(
+                '原始 ${source.shareUrl}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 12, color: colors.inactive),
+              ),
+          ],
         ),
       ),
     );
@@ -429,95 +490,76 @@ class _LogTile extends ConsumerWidget {
     final colors = context.colors;
     final storage = ref.watch(imageStorageProvider);
     final day = dateFromDayKey(view.log.cookedOn);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Material(
-        color: Colors.transparent,
-        shape: context.radii.cardShape(
-          side: const BorderSide(color: dishCardBorder),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      '${formatDay(day)} ${formatWeekday(day)}',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: colors.ink,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    tastinessLabel(view.log.tastiness),
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: colors.ink,
-                    ),
-                  ),
-                  AppHeaderAction(
-                    icon: FLucideIcons.trash2,
-                    tooltip: '删除记录',
-                    onTap: () async {
-                      final confirmed = await showAppConfirmDialog(
-                        context,
-                        message: '删除这条做菜记录？',
-                        confirmLabel: '删除',
-                      );
-                      if (!confirmed) return;
-                      await ref
-                          .read(recipeRepositoryProvider)
-                          .deleteCookLog(view.log.id);
-                    },
-                  ),
-                ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                '${formatDay(day)} ${formatWeekday(day)}',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: colors.ink,
+                ),
               ),
-              if (view.log.changes.isNotEmpty)
-                Text(
-                  view.log.changes,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: colors.ink,
-                    height: 1.4,
-                  ),
-                ),
-              if (view.photos.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                SizedBox(
-                  height: 72,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: view.photos.length,
-                    separatorBuilder: (_, _) => const SizedBox(width: 8),
-                    itemBuilder: (context, index) {
-                      final path = view.photos[index].imagePath;
-                      return GestureDetector(
-                        onTap: () => _openPhotos(context, ref, index),
-                        child: ClipRRect(
-                          borderRadius: context.radii.chipAll,
-                          child: SizedBox.square(
-                            dimension: 72,
-                            child: LocalImage(
-                              storage: storage,
-                              relativePath: path,
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ],
-          ),
+            ),
+            Text(
+              tastinessLabel(view.log.tastiness),
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: colors.ink,
+              ),
+            ),
+            AppHeaderAction(
+              icon: FLucideIcons.trash2,
+              tooltip: '删除记录',
+              onTap: () async {
+                final confirmed = await showAppConfirmDialog(
+                  context,
+                  message: '删除这条做菜记录？',
+                  confirmLabel: '删除',
+                );
+                if (!confirmed) return;
+                await ref
+                    .read(recipeRepositoryProvider)
+                    .deleteCookLog(view.log.id);
+              },
+            ),
+          ],
         ),
-      ),
+        if (view.log.changes.isNotEmpty)
+          Text(
+            view.log.changes,
+            style: TextStyle(fontSize: 14, color: colors.ink, height: 1.4),
+          ),
+        if (view.photos.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 72,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: view.photos.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
+              itemBuilder: (context, index) {
+                final path = view.photos[index].imagePath;
+                return GestureDetector(
+                  onTap: () => _openPhotos(context, ref, index),
+                  child: ClipRRect(
+                    borderRadius: context.radii.chipAll,
+                    child: SizedBox.square(
+                      dimension: 72,
+                      child: LocalImage(storage: storage, relativePath: path),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ],
     );
   }
 

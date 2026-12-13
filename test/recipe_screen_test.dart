@@ -85,6 +85,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
 
     expect(find.text('番茄炒蛋'), findsOneWidget);
+    expect(find.text('做过 1 次'), findsOneWidget);
     await tester.ensureVisible(find.text('番茄炒蛋'));
     await tester.pump();
     await tester.tap(find.text('番茄炒蛋'));
