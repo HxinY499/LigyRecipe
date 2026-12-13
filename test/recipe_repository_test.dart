@@ -151,42 +151,43 @@ void main() {
     },
   );
 
-  test('ranks the three most cooked dishes and skips zeros', () async {
-    Future<String> dish(String name) {
-      return repository.saveRecipe(RecipeDraft(name: name));
-    }
+  test(
+    'lists dishes by cook count, then latest cook date, then name',
+    () async {
+      Future<String> dish(String name) {
+        return repository.saveRecipe(RecipeDraft(name: name));
+      }
 
-    Future<void> cook(String id, String day) {
-      return repository.addCookLog(
-        recipeId: id,
-        cookedOn: DateTime.parse(day),
-        tastiness: 3,
-        changes: '',
-        photoPaths: const [],
+      Future<void> cook(String id, String day) {
+        return repository.addCookLog(
+          recipeId: id,
+          cookedOn: DateTime.parse(day),
+          tastiness: 3,
+          changes: '',
+          photoPaths: const [],
+        );
+      }
+
+      final first = await dish('红烧肉');
+      final second = await dish('青椒肉丝榜');
+      final third = await dish('番茄炒蛋榜');
+      final fourth = await dish('凉菜');
+      final none = await dish('还没做过');
+      await cook(first, '2026-01-01');
+      await cook(first, '2026-02-01');
+      await cook(first, '2026-03-01');
+      await cook(second, '2026-01-02');
+      await cook(second, '2026-06-01');
+      await cook(third, '2026-01-03');
+      await cook(third, '2026-04-01');
+      await cook(fourth, '2026-05-01');
+
+      expect(
+        sortByCookCount(await repository.loadSummaries()).map((row) => row.id),
+        [first, second, third, fourth, none],
       );
-    }
-
-    final first = await dish('红烧肉');
-    final second = await dish('青椒肉丝榜');
-    final third = await dish('番茄炒蛋榜');
-    final fourth = await dish('凉菜');
-    await dish('还没做过');
-    await cook(first, '2026-01-01');
-    await cook(first, '2026-02-01');
-    await cook(first, '2026-03-01');
-    await cook(second, '2026-01-02');
-    await cook(second, '2026-06-01');
-    await cook(third, '2026-01-03');
-    await cook(third, '2026-04-01');
-    await cook(fourth, '2026-05-01');
-
-    final ranks = cookCrownRanks(await repository.loadSummaries());
-    expect(ranks[first], 1);
-    expect(ranks[second], 2);
-    expect(ranks[third], 3);
-    expect(ranks[fourth], isNull);
-    expect(ranks.containsValue(4), isFalse);
-  });
+    },
+  );
 
   test('stores one to five stars and keeps servings', () async {
     final id = await repository.saveRecipe(

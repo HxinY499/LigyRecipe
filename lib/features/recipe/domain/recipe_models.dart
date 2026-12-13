@@ -117,20 +117,18 @@ class RecipeSummary {
   final int updatedAt;
 }
 
-/// 做过次数大于 0 的菜里，取前三名。
-///
-/// 次数高的在前。次数相同，最近一次做菜日期更近的在前。还相同，按菜名排序。
-/// 一次都没做过的不参与，不给王冠。
-Map<String, int> cookCrownRanks(List<RecipeSummary> rows) {
-  final ranked = rows.where((row) => row.cookCount > 0).toList()
-    ..sort((a, b) {
-      final byCount = b.cookCount.compareTo(a.cookCount);
-      if (byCount != 0) return byCount;
-      final byDate = (b.lastCookedOn ?? '').compareTo(a.lastCookedOn ?? '');
-      if (byDate != 0) return byDate;
-      return a.name.compareTo(b.name);
-    });
-  return {for (var i = 0; i < ranked.length && i < 3; i++) ranked[i].id: i + 1};
+/// 做过次数高的在前。次数相同，最近一次做菜日期更近的在前。还相同，按菜名排序。
+/// 一次都没做过的次数是 0，排在做过的菜后面。
+int compareByCookCount(RecipeSummary a, RecipeSummary b) {
+  final byCount = b.cookCount.compareTo(a.cookCount);
+  if (byCount != 0) return byCount;
+  final byDate = (b.lastCookedOn ?? '').compareTo(a.lastCookedOn ?? '');
+  if (byDate != 0) return byDate;
+  return a.name.compareTo(b.name);
+}
+
+List<RecipeSummary> sortByCookCount(List<RecipeSummary> rows) {
+  return [...rows]..sort(compareByCookCount);
 }
 
 bool recipeMatches(RecipeSummary summary, RecipeFilter filter) {

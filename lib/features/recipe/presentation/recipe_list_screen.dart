@@ -87,9 +87,9 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
       const SizedBox(height: 20),
       ...summaries.when(
         data: (rows) {
-          final visible = rows
-              .where((row) => recipeMatches(row, filter))
-              .toList();
+          final visible = sortByCookCount(
+            rows.where((row) => recipeMatches(row, filter)).toList(),
+          );
           if (visible.isEmpty) {
             final searching = filter.query.trim().isNotEmpty;
             return [
@@ -107,10 +107,9 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
               ),
             ];
           }
-          final ranks = cookCrownRanks(rows);
           return [
             for (final row in visible) ...[
-              _RecipeCard(summary: row, rank: ranks[row.id]),
+              _RecipeCard(summary: row),
               const SizedBox(height: 16),
             ],
           ];
@@ -219,10 +218,9 @@ class _CategoryItem extends StatelessWidget {
 }
 
 class _RecipeCard extends ConsumerWidget {
-  const _RecipeCard({required this.summary, this.rank});
+  const _RecipeCard({required this.summary});
 
   final RecipeSummary summary;
-  final int? rank;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -243,64 +241,58 @@ class _RecipeCard extends ConsumerWidget {
             ),
           );
         },
-        child: Stack(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: Row(
-                children: [
-                  ClipRRect(
-                    borderRadius: context.radii.blockAll,
-                    child: SizedBox(
-                      width: 84,
-                      height: 84,
-                      child: DishArtwork(
-                        name: summary.name,
-                        storage: storage,
-                        imagePath: cover,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: context.radii.blockAll,
+                child: SizedBox(
+                  width: 84,
+                  height: 84,
+                  child: DishArtwork(
+                    name: summary.name,
+                    storage: storage,
+                    imagePath: cover,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      summary.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: dishNameFont,
+                        fontSize: 22,
+                        height: 1.25,
+                        color: colors.ink,
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          summary.name,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontFamily: dishNameFont,
-                            fontSize: 22,
-                            height: 1.25,
-                            color: colors.ink,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        DifficultyStars(
-                          value: summary.difficulty,
-                          size: 16,
-                          caption: '简易程度',
-                        ),
-                        if (summary.labels.isNotEmpty) ...[
-                          const SizedBox(height: 6),
-                          Text(
-                            summary.labels.join(' · '),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 13, color: colors.muted),
-                          ),
-                        ],
-                      ],
+                    const SizedBox(height: 8),
+                    DifficultyStars(
+                      value: summary.difficulty,
+                      size: 16,
+                      caption: '简易程度',
                     ),
-                  ),
-                ],
+                    if (summary.labels.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        summary.labels.join(' · '),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 13, color: colors.muted),
+                      ),
+                    ],
+                  ],
+                ),
               ),
-            ),
-            if (rank != null)
-              Positioned(left: 4, top: 4, child: CookCrown(rank: rank!)),
-          ],
+            ],
+          ),
         ),
       ),
     );
