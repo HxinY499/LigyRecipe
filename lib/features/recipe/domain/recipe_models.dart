@@ -1,0 +1,263 @@
+import '../../../core/database/app_database.dart';
+
+enum RecipeDifficulty {
+  easy(0, '简单'),
+  medium(1, '普通'),
+  hard(2, '困难');
+
+  const RecipeDifficulty(this.value, this.label);
+
+  final int value;
+  final String label;
+
+  static RecipeDifficulty fromValue(int value) =>
+      RecipeDifficulty.values
+          .where((item) => item.value == value)
+          .firstOrNull ??
+      RecipeDifficulty.medium;
+}
+
+enum RecipeStatusFilter { want, often, cooked }
+
+const tastinessLabels = {1: '不太好吃', 2: '一般', 3: '还行', 4: '好吃', 5: '特别好吃'};
+
+String tastinessLabel(int value) => tastinessLabels[value] ?? '$value';
+
+class RecipeFilter {
+  const RecipeFilter({this.query = '', this.status, this.tagId});
+
+  final String query;
+  final RecipeStatusFilter? status;
+  final String? tagId;
+
+  RecipeFilter copyWith({
+    String? query,
+    RecipeStatusFilter? status,
+    String? tagId,
+    bool clearStatus = false,
+    bool clearTag = false,
+  }) {
+    return RecipeFilter(
+      query: query ?? this.query,
+      status: clearStatus ? null : (status ?? this.status),
+      tagId: clearTag ? null : (tagId ?? this.tagId),
+    );
+  }
+}
+
+class RecipeSummary {
+  const RecipeSummary({
+    required this.id,
+    required this.name,
+    required this.coverPath,
+    required this.servings,
+    required this.durationMinutes,
+    required this.difficulty,
+    required this.wantToCook,
+    required this.cookOften,
+    required this.hasCooked,
+    required this.tags,
+    required this.ingredientNames,
+    required this.updatedAt,
+  });
+
+  final String id;
+  final String name;
+  final String? coverPath;
+  final int servings;
+  final int durationMinutes;
+  final int difficulty;
+  final bool wantToCook;
+  final bool cookOften;
+  final bool hasCooked;
+  final List<TagRow> tags;
+  final List<String> ingredientNames;
+  final int updatedAt;
+}
+
+bool recipeMatches(RecipeSummary summary, RecipeFilter filter) {
+  switch (filter.status) {
+    case RecipeStatusFilter.want:
+      if (!summary.wantToCook) return false;
+    case RecipeStatusFilter.often:
+      if (!summary.cookOften) return false;
+    case RecipeStatusFilter.cooked:
+      if (!summary.hasCooked) return false;
+    case null:
+      break;
+  }
+  if (filter.tagId != null &&
+      !summary.tags.any((tag) => tag.id == filter.tagId)) {
+    return false;
+  }
+  final query = filter.query.trim().toLowerCase();
+  if (query.isEmpty) return true;
+  final haystack = [
+    summary.name,
+    ...summary.ingredientNames,
+  ].join(' ').toLowerCase();
+  return haystack.contains(query);
+}
+
+class CookLogView {
+  const CookLogView({required this.log, required this.photos});
+
+  final CookLogRow log;
+  final List<CookLogPhotoRow> photos;
+}
+
+class RecipeDetail {
+  const RecipeDetail({
+    required this.recipe,
+    required this.ingredients,
+    required this.steps,
+    required this.tags,
+    required this.sources,
+    required this.logs,
+  });
+
+  final RecipeRow recipe;
+  final List<IngredientRow> ingredients;
+  final List<StepRow> steps;
+  final List<TagRow> tags;
+  final List<RecipeSourceRow> sources;
+  final List<CookLogView> logs;
+}
+
+class IngredientDraft {
+  IngredientDraft({this.id, this.name = '', this.amount = ''});
+
+  String? id;
+  String name;
+  String amount;
+}
+
+class StepDraft {
+  StepDraft({
+    this.id,
+    this.instruction = '',
+    this.imagePath,
+    this.timerMinutes,
+  });
+
+  String? id;
+  String instruction;
+  String? imagePath;
+  int? timerMinutes;
+}
+
+class SourceDraft {
+  const SourceDraft({
+    required this.platform,
+    required this.title,
+    required this.shareUrl,
+    required this.pageUrl,
+  });
+
+  final String platform;
+  final String title;
+  final String shareUrl;
+  final String pageUrl;
+}
+
+class RecipeDraft {
+  RecipeDraft({
+    this.id,
+    this.name = '',
+    this.coverPath,
+    this.servings = 2,
+    this.durationMinutes = 0,
+    this.difficulty = 1,
+    this.wantToCook = false,
+    this.cookOften = false,
+    this.hasCooked = false,
+    List<String>? tagIds,
+    List<IngredientDraft>? ingredients,
+    List<StepDraft>? steps,
+    List<SourceDraft>? sources,
+  }) : tagIds = tagIds ?? <String>[],
+       ingredients = ingredients ?? <IngredientDraft>[],
+       steps = steps ?? <StepDraft>[],
+       sources = sources ?? <SourceDraft>[];
+
+  final String? id;
+  String name;
+  String? coverPath;
+  int servings;
+  int durationMinutes;
+  int difficulty;
+  bool wantToCook;
+  bool cookOften;
+  bool hasCooked;
+  final List<String> tagIds;
+  final List<IngredientDraft> ingredients;
+  final List<StepDraft> steps;
+  final List<SourceDraft> sources;
+
+  factory RecipeDraft.fromDetail(RecipeDetail detail) {
+    final recipe = detail.recipe;
+    return RecipeDraft(
+      id: recipe.id,
+      name: recipe.name,
+      coverPath: recipe.coverPath,
+      servings: recipe.servings,
+      durationMinutes: recipe.durationMinutes,
+      difficulty: recipe.difficulty,
+      wantToCook: recipe.wantToCook,
+      cookOften: recipe.cookOften,
+      hasCooked: recipe.hasCooked,
+      tagIds: detail.tags.map((tag) => tag.id).toList(),
+      ingredients: [
+        for (final row in detail.ingredients)
+          IngredientDraft(id: row.id, name: row.name, amount: row.amount),
+      ],
+      steps: [
+        for (final row in detail.steps)
+          StepDraft(
+            id: row.id,
+            instruction: row.instruction,
+            imagePath: row.imagePath,
+            timerMinutes: row.timerMinutes,
+          ),
+      ],
+    );
+  }
+}
+
+class CookLogListItem {
+  const CookLogListItem({
+    required this.id,
+    required this.recipeId,
+    required this.recipeName,
+    required this.cookedOn,
+    required this.tastiness,
+    required this.changes,
+    required this.photoCount,
+  });
+
+  final String id;
+  final String recipeId;
+  final String recipeName;
+  final DateTime cookedOn;
+  final int tastiness;
+  final String changes;
+  final int photoCount;
+}
+
+String dayKey(DateTime value) {
+  final year = value.year.toString().padLeft(4, '0');
+  final month = value.month.toString().padLeft(2, '0');
+  final day = value.day.toString().padLeft(2, '0');
+  return '$year-$month-$day';
+}
+
+DateTime dateFromDayKey(String value) => DateTime.parse(value);
+
+String formatRecipeDuration(int minutes) {
+  if (minutes <= 0) return '耗时未填';
+  if (minutes < 60) return '$minutes 分钟';
+  final hours = minutes ~/ 60;
+  final rest = minutes % 60;
+  if (rest == 0) return '$hours 小时';
+  return '$hours 小时 $rest 分钟';
+}

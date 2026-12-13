@@ -1,0 +1,43 @@
+name: ligy_recipe
+description: 本地菜谱。
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  flutter_riverpod: ^2.6.1
+  drift: ^2.34.3
+  drift_flutter: ^0.3.1
+  path_provider: ^2.1.6
+  path: ^1.9.1
+  image_picker: ^1.2.3
+  flutter_image_compress: ^2.5.1
+  intl: ^0.20.3
+  uuid: ^4.6.0
+  http: ^1.6.0
+  shared_preferences: ^2.5.5
+  shared_preferences_android: ^2.5.5
+  forui: 0.25.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  drift_dev: ^2.34.5
+  build_runner: ^2.15.1
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/branding/app-icon-dark.png
+    - assets/branding/app-icon-blue.png
+    - assets/branding/app-icon-light.png
+    - assets/branding/app-icon-tint.png
+    - assets/branding/ligytally-mark.png
