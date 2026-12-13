@@ -25,16 +25,16 @@ class CookCrown extends StatelessWidget {
     return Semantics(
       label: '做过次数第 $rank 名',
       child: SizedBox(
-        width: 36,
-        height: 32,
+        width: 42,
+        height: 38,
         child: CustomPaint(
-          painter: const _CrownPainter(color: logoRose),
+          painter: _CrownPainter(metal: _crownMetal(rank)),
           child: Align(
-            alignment: const Alignment(0, 0.72),
+            alignment: const Alignment(0, 0.62),
             child: Text(
               '$rank',
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: _crownMetal(rank).numeral,
                 fontSize: 12,
                 fontWeight: FontWeight.w800,
                 height: 1,
@@ -47,44 +47,92 @@ class CookCrown extends StatelessWidget {
   }
 }
 
-class _CrownPainter extends CustomPainter {
-  const _CrownPainter({required this.color});
+class _CrownMetal {
+  const _CrownMetal({
+    required this.light,
+    required this.mid,
+    required this.dark,
+    required this.numeral,
+  });
 
-  final Color color;
+  final Color light;
+  final Color mid;
+  final Color dark;
+  final Color numeral;
+}
+
+_CrownMetal _crownMetal(int rank) {
+  return switch (rank) {
+    1 => const _CrownMetal(
+      light: Color(0xFFFFF3C4),
+      mid: Color(0xFFE2B340),
+      dark: Color(0xFF8C6412),
+      numeral: Color(0xFF3A2A08),
+    ),
+    2 => const _CrownMetal(
+      light: Color(0xFFF7F8FA),
+      mid: Color(0xFFC5CCD4),
+      dark: Color(0xFF6E7782),
+      numeral: Color(0xFF242A30),
+    ),
+    _ => const _CrownMetal(
+      light: Color(0xFFF6D2B0),
+      mid: Color(0xFFC4844A),
+      dark: Color(0xFF7A4520),
+      numeral: Color(0xFFFFF8F2),
+    ),
+  };
+}
+
+class _CrownPainter extends CustomPainter {
+  const _CrownPainter({required this.metal});
+
+  final _CrownMetal metal;
 
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
     final crown = Path()
-      ..moveTo(1, h - 2)
-      ..lineTo(1, h * 0.62)
-      ..lineTo(w * 0.18, h * 0.28)
-      ..lineTo(w * 0.34, h * 0.58)
-      ..lineTo(w * 0.50, h * 0.08)
-      ..lineTo(w * 0.66, h * 0.58)
-      ..lineTo(w * 0.82, h * 0.28)
-      ..lineTo(w - 1, h * 0.62)
-      ..lineTo(w - 1, h - 2)
+      ..moveTo(1.5, h - 2)
+      ..lineTo(1.5, h * 0.62)
+      ..quadraticBezierTo(w * 0.08, h * 0.18, w * 0.22, h * 0.40)
+      ..quadraticBezierTo(w * 0.32, h * 0.54, w * 0.38, h * 0.52)
+      ..quadraticBezierTo(w * 0.44, h * 0.16, w * 0.50, h * 0.06)
+      ..quadraticBezierTo(w * 0.56, h * 0.16, w * 0.62, h * 0.52)
+      ..quadraticBezierTo(w * 0.68, h * 0.54, w * 0.78, h * 0.40)
+      ..quadraticBezierTo(w * 0.92, h * 0.18, w - 1.5, h * 0.62)
+      ..lineTo(w - 1.5, h - 2)
       ..close();
+    canvas.drawShadow(crown, const Color(0x66000000), 1.5, false);
+    canvas.drawPath(crown, Paint()..color = Colors.white);
+    canvas.drawPath(
+      crown,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [metal.light, metal.mid, metal.dark],
+          stops: const [0, 0.45, 1],
+        ).createShader(Offset.zero & size),
+    );
     canvas.drawPath(
       crown,
       Paint()
         ..color = Colors.white
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 3
+        ..strokeWidth = 1.2
         ..strokeJoin = StrokeJoin.round,
     );
-    canvas.drawPath(crown, Paint()..color = color);
-    final jewel = Paint()..color = Colors.white;
-    for (final dx in [0.18, 0.50, 0.82]) {
-      canvas.drawCircle(Offset(w * dx, h * (dx == 0.50 ? 0.10 : 0.30)), 1.6, jewel);
-    }
+    final jewel = Paint()..color = metal.light;
+    canvas.drawCircle(Offset(w * 0.22, h * 0.38), 1.7, jewel);
+    canvas.drawCircle(Offset(w * 0.50, h * 0.08), 1.8, jewel);
+    canvas.drawCircle(Offset(w * 0.78, h * 0.38), 1.7, jewel);
   }
 
   @override
   bool shouldRepaint(covariant _CrownPainter oldDelegate) =>
-      oldDelegate.color != color;
+      oldDelegate.metal != metal;
 }
 
 class SectionHeading extends StatelessWidget {
