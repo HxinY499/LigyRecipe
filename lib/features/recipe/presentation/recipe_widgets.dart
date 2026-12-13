@@ -112,6 +112,7 @@ class DifficultyStars extends StatelessWidget {
     this.size = 16,
     this.starCount = difficultyStarCount,
     this.caption = '难度',
+    this.alignTo,
   });
 
   final int value;
@@ -120,21 +121,33 @@ class DifficultyStars extends StatelessWidget {
   final int starCount;
   final String caption;
 
+  /// 和另一行星级共用的格数。小于 [starCount] 时仍按 [starCount] 排。
+  /// 美味程度传 5，三颗星就落在简易程度前三颗的位置上。
+  final int? alignTo;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final stars = value < 1 ? 0 : (value > starCount ? starCount : value);
+    final columns = alignTo == null || alignTo! < starCount
+        ? starCount
+        : alignTo!;
+    final slotted = alignTo != null || onChanged != null;
     final icons = Row(
-      mainAxisSize: onChanged == null ? MainAxisSize.min : MainAxisSize.max,
+      mainAxisSize: slotted ? MainAxisSize.max : MainAxisSize.min,
       children: [
-        for (var star = 1; star <= starCount; star++)
-          _Star(
-            filled: star <= stars,
-            size: onChanged == null ? size : 28,
-            color: star <= stars ? colors.primary : colors.faint,
-            onTap: onChanged == null ? null : () => onChanged!(star),
-            label: '$star 星',
-          ),
+        for (var star = 1; star <= columns; star++)
+          if (star <= starCount)
+            _Star(
+              filled: star <= stars,
+              size: onChanged == null ? size : 28,
+              color: star <= stars ? colors.primary : colors.faint,
+              onTap: onChanged == null ? null : () => onChanged!(star),
+              expand: slotted,
+              label: '$star 星',
+            )
+          else
+            const Expanded(child: SizedBox.shrink()),
       ],
     );
     if (onChanged != null) return icons;
@@ -181,6 +194,7 @@ class LabeledStars extends StatelessWidget {
               caption: caption,
               size: starSize,
               onChanged: onChanged,
+              alignTo: difficultyStarCount,
             ),
           ),
         ],
@@ -196,6 +210,7 @@ class _Star extends StatelessWidget {
     required this.color,
     required this.label,
     this.onTap,
+    this.expand = false,
   });
 
   final bool filled;
@@ -203,6 +218,7 @@ class _Star extends StatelessWidget {
   final Color color;
   final String label;
   final VoidCallback? onTap;
+  final bool expand;
 
   @override
   Widget build(BuildContext context) {
@@ -211,18 +227,20 @@ class _Star extends StatelessWidget {
       size: size,
       color: color,
     );
-    if (onTap == null) return icon;
+    if (!expand) return icon;
     return Expanded(
       child: Semantics(
-        button: true,
+        button: onTap != null,
         selected: filled,
         label: label,
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(12),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: icon,
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: icon,
+            ),
           ),
         ),
       ),
