@@ -4,13 +4,8 @@ import 'package:forui/forui.dart';
 import '../../../core/theme/app_density.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../shared/widgets/app_widgets.dart';
 
-/// 设置页与其二级页共用的行 / 卡片 / 切换器外壳。
-///
-/// 抽出来是因为「外观」被拆成二级页之后，两屏必须长成同一副样子——
-/// 各写一套的话，行高、图标底座尺寸、分割线缩进立刻会漂开，
-/// 从设置页点进外观页会像换了个 app。
+/// 设置页的行、卡片和切换器外壳。
 
 /// 分组小标题：卡片外的灰色说明文字。
 class SectionLabel extends StatelessWidget {
@@ -242,8 +237,7 @@ class RowSpinner extends StatelessWidget {
 
 /// 设置行右侧分段切换器的几何，被各个二 / 三态切换器和 [SettingsToggleIcon] 共用。
 ///
-/// 尺寸钉死；圆角走 [AppRadius.block]，和统计页年月日、记账页收支同一档。
-/// 真正的胶囊（[AppSwitch]）不在这里。
+/// 尺寸钉死；圆角走 [AppRadius.block]。
 const double kTogglePadding = 3;
 const double kToggleIconWidth = 38;
 const double kToggleIconHeight = 28;

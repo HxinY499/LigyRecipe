@@ -1,18 +1,12 @@
-/// 日期 / 时间 / 日期区间选择的底部浮层。
+/// 日期选择的底部浮层。
 ///
-/// 替代 Material 的 `showDatePicker` / `showTimePicker` /
-/// `showDateRangePicker`——那几个弹窗自带 Material 的视觉语言（大圆角对话框、
-/// 涟漪、独立配色，区间选择器还会整页铺开成 Android 原生全屏页），
-/// 和本应用的「白面 + 淡描边 + 扁平」调性冲突。这里统一用 forui 的
-/// FCalendar / FTimePicker 作为内容，套同一个 `_SheetShell` 外壳，
-/// 保证三者观感一致。
+/// 用 forui 的日历，套在和菜谱页同一套白面浮层里。
 library;
 
 import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
 
 import '../../core/theme/app_theme.dart';
-import '../../core/utils/ledger_date.dart';
 
 /// 日历左右留白：让日期网格不贴到浮层边缘。
 ///
@@ -111,161 +105,6 @@ Future<DateTime?> showAppDatePicker(
   return DateTime(result.year, result.month, result.day);
 }
 
-/// 弹出时间选择浮层（24 小时滚轮），取消返回 null。
-Future<TimeOfDay?> showAppTimePicker(
-  BuildContext context, {
-  required TimeOfDay initial,
-}) async {
-  var selected = FTime(initial.hour, initial.minute);
-  final control = FTimePickerControl.managed(
-    initial: selected,
-    onChange: (value) => selected = value,
-  );
-
-  final result = await showFSheet<FTime>(
-    context: context,
-    side: FLayout.btt,
-    mainAxisMaxRatio: null,
-    builder: (sheetContext) => _SheetShell(
-      title: '选择时间',
-      onConfirm: () => Navigator.pop(sheetContext, selected),
-      child: SizedBox(
-        height: 180,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 40),
-          // hour24 固定 24 小时制：记账场景不需要 AM/PM，也避免跟随
-          // 系统设置导致同一版本在不同手机上排版不一致。
-          child: FTimePicker(control: control, hour24: true),
-        ),
-      ),
-    ),
-  );
-  if (result == null) return null;
-  return TimeOfDay(hour: result.hour, minute: result.minute);
-}
-
-/// 弹出日期区间选择浮层，返回 `[start, endExclusive)` 半开区间；取消返回 null。
-///
-/// 交互：点第一下定起点，点第二下定终点（点到早于起点的日期则改起点）。
-/// 再点已选端点会清空选择，此时「确定」置灰——不允许把空区间交回业务层。
-///
-/// [initial] 传入的也是半开区间，内部会转成 forui 需要的闭区间端点。
-/// [firstDate] / [lastDate] 限定可选范围，默认 2000-01-01 ~ 2100-12-31。
-Future<LedgerDateRange?> showAppDateRangePicker(
-  BuildContext context, {
-  required LedgerDateRange initial,
-  DateTime? firstDate,
-  DateTime? lastDate,
-}) async {
-  final result = await showFSheet<LedgerDateRange>(
-    context: context,
-    side: FLayout.btt,
-    mainAxisMaxRatio: null,
-    // 内容需要随选择变化重绘（区间预览文案 + 确定按钮启用态），
-    // 所以浮层内容自己是个 StatefulWidget，而不是在这里持有可变量。
-    builder: (sheetContext) => _DateRangeSheet(
-      initial: initial,
-      firstDate: firstDate ?? DateTime(2000),
-      lastDate: lastDate ?? DateTime(2100, 12, 31),
-    ),
-  );
-  return result;
-}
-
-/// 区间选择浮层内容。
-///
-/// 独立成 StatefulWidget 而不是在闭包里存可变量：选择变化时要同步刷新
-/// 顶部区间预览和「确定」的可用态，需要 setState 驱动重建。
-class _DateRangeSheet extends StatefulWidget {
-  const _DateRangeSheet({
-    required this.initial,
-    required this.firstDate,
-    required this.lastDate,
-  });
-
-  final LedgerDateRange initial;
-  final DateTime firstDate;
-  final DateTime lastDate;
-
-  @override
-  State<_DateRangeSheet> createState() => _DateRangeSheetState();
-}
-
-class _DateRangeSheetState extends State<_DateRangeSheet> {
-  /// forui 日历的 DateTime 一律是 UTC 且不带时分秒，进出都要转换。
-  late final FGridCalendarControl _control;
-
-  /// 当前选中的闭区间端点；null 表示用户把选择清空了。
-  (DateTime, DateTime)? _selection;
-
-  @override
-  void initState() {
-    super.initState();
-    // 业务侧是半开区间 [start, endExclusive)，日历要的是闭区间，
-    // 所以末端减一天。
-    final start = _toUtc(widget.initial.start);
-    final end = _toUtc(
-      widget.initial.endExclusive.subtract(const Duration(days: 1)),
-    );
-    _selection = (start, end);
-    // control 在 State 里创建：浮层重建时实例不变，日历才不会跳回当月。
-    _control = FGridCalendarControl(
-      start: _toUtc(widget.firstDate),
-      end: _toUtc(widget.lastDate),
-      initial: start,
-    );
-  }
-
-  static DateTime _toUtc(DateTime value) =>
-      DateTime.utc(value.year, value.month, value.day);
-
-  /// 半开区间：末端 +1 天，与 [LedgerDateRange] 的约定一致。
-  LedgerDateRange? get _range {
-    final selection = _selection;
-    if (selection == null) return null;
-    final (start, end) = selection;
-    return LedgerDateRange(
-      DateTime(start.year, start.month, start.day),
-      DateTime(end.year, end.month, end.day).add(const Duration(days: 1)),
-    );
-  }
-
-  /// 顶部预览文案：`2026年3月1日 - 2026年3月15日 · 15 天`。
-  String get _summary {
-    final range = _range;
-    if (range == null) return '请选择起止日期';
-    final start = range.start;
-    final end = range.endExclusive.subtract(const Duration(days: 1));
-    final startText = '${start.year} 年 ${start.month} 月 ${start.day} 日';
-    // 同年时终点省略年份，避免一行文案过长换行。
-    final endText = end.year == start.year
-        ? '${end.month} 月 ${end.day} 日'
-        : '${end.year} 年 ${end.month} 月 ${end.day} 日';
-    return '$startText - $endText · ${range.dayCount} 天';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final range = _range;
-    return _SheetShell(
-      title: '选择日期区间',
-      // 选择被清空时禁用确定：空区间对统计毫无意义，
-      // 直接拦在浮层里比让业务层兜底更合理。
-      onConfirm: range == null ? null : () => Navigator.pop(context, range),
-      subtitle: _summary,
-      child: _StretchedCalendar(
-        control: _control,
-        // liftedRange 把选择状态交给本 State 持有，
-        // 这样 setState 能同时刷新日历和顶部预览，两者不会脱节。
-        selectionControl: FDateSelectionControl.liftedRange(
-          value: _selection,
-          onChange: (value) => setState(() => _selection = value),
-        ),
-      ),
-    );
-  }
-}
-
 /// 日历格子：只画数字。
 ///
 /// forui 默认用 `DateFormat.d(locale)`，中文 locale 下会渲染成「23日」，
@@ -293,23 +132,18 @@ class _SheetShell extends StatelessWidget {
     required this.title,
     required this.onConfirm,
     required this.child,
-    this.subtitle,
   });
 
   final String title;
 
-  /// null 表示当前不可确认（例如区间未选全），按钮置灰不可点。
+  /// null 表示当前不可确认，按钮置灰不可点。
   final VoidCallback? onConfirm;
   final Widget child;
-
-  /// 标题下方的一行辅助说明，区间选择用它做实时预览。
-  final String? subtitle;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final text = Theme.of(context).textTheme;
-    final subtitle = this.subtitle;
     // forui 的 sheet 不像 Material 的 bottom sheet 自带 Material 祖先，
     // 而壳内用了 InkWell，所以这里必须自己铺一层 Material。
     return Material(
@@ -349,19 +183,6 @@ class _SheetShell extends StatelessWidget {
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        if (subtitle != null) ...[
-                          const SizedBox(height: 2),
-                          Text(
-                            subtitle,
-                            textAlign: TextAlign.center,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: text.bodySmall?.copyWith(
-                              fontSize: 12,
-                              color: colors.muted,
-                            ),
-                          ),
-                        ],
                       ],
                     ),
                   ),
