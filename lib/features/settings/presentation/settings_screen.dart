@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:forui/forui.dart';
 
-import '../../../core/branding/app_brand.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_widgets.dart';
-import 'settings_widgets.dart';
+import 'about_card.dart';
 import 'backup_screen.dart';
 import 'categories_screen.dart';
+import 'settings_widgets.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -53,15 +52,7 @@ class SettingsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 24),
               const SectionLabel('关于'),
-              SettingsCard(
-                children: [
-                  SettingsItem(
-                    icon: FLucideIcons.bookOpen,
-                    title: kAppDisplayName,
-                    subtitle: '版本 $kAppVersion',
-                  ),
-                ],
-              ),
+              const AboutCard(),
               const SizedBox(height: 12),
               Text(
                 '菜谱、照片和教程链接只保存在这台设备上。',
