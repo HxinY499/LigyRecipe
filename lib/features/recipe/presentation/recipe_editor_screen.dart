@@ -8,8 +8,10 @@ import '../../../app/providers.dart';
 import '../../../core/media/image_storage.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_widgets.dart';
+import '../../../shared/widgets/journal.dart';
 import '../../../shared/widgets/local_image.dart';
 import '../domain/recipe_models.dart';
+import '../../settings/presentation/categories_screen.dart';
 import 'recipe_images.dart';
 import 'recipe_widgets.dart';
 
@@ -192,7 +194,7 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
                 ),
                 children: [
                   AppTextField(controller: _name, label: const Text('菜名')),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 20),
                   _CoverPicker(
                     path: _draft.coverPath,
                     storage: storage,
@@ -248,13 +250,25 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      for (final category in RecipeCategory.values)
+                      for (final category
+                          in ref.watch(categoriesProvider).valueOrNull ??
+                              const [])
                         FilterChipButton(
-                          label: category.label,
-                          selected: _draft.category == category.value,
+                          label: category.name,
+                          selected: _draft.category == category.id,
                           onTap: () =>
-                              setState(() => _draft.category = category.value),
+                              setState(() => _draft.category = category.id),
                         ),
+                      FilterChipButton(
+                        label: '＋ 新分类',
+                        selected: false,
+                        onTap: () async {
+                          final id = await editCategory(context, ref);
+                          if (mounted && id != null) {
+                            setState(() => _draft.category = id);
+                          }
+                        },
+                      ),
                     ],
                   ),
                   const SizedBox(height: 14),
@@ -278,67 +292,48 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
                       }
                     }),
                   ),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const SectionHeading('食材'),
-                            for (var i = 0; i < _draft.ingredients.length; i++)
-                              _IngredientRow(
-                                key: ObjectKey(_draft.ingredients[i]),
-                                item: _draft.ingredients[i],
-                                onChanged: () => setState(() {}),
-                                onRemove: () => setState(
-                                  () => _draft.ingredients.removeAt(i),
-                                ),
-                                onUp: i == 0
-                                    ? null
-                                    : () => setState(() {
-                                        final item = _draft.ingredients
-                                            .removeAt(i);
-                                        _draft.ingredients.insert(i - 1, item);
-                                      }),
-                                onDown: i == _draft.ingredients.length - 1
-                                    ? null
-                                    : () => setState(() {
-                                        final item = _draft.ingredients
-                                            .removeAt(i);
-                                        _draft.ingredients.insert(i + 1, item);
-                                      }),
-                              ),
-                            QuietAction(
-                              label: '添加食材',
-                              icon: FLucideIcons.plus,
-                              onTap: () => setState(
-                                () => _draft.ingredients.add(IngredientDraft()),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      SizedBox(
-                        width: 108,
-                        child: _GarnishColumn(
-                          selected: _draft.garnishes,
-                          onToggle: (name) => setState(() {
-                            if (_draft.garnishes.contains(name)) {
-                              _draft.garnishes.remove(name);
-                            } else {
-                              _draft.garnishes.add(name);
-                            }
-                          }),
-                          onAdd: (name) => setState(() {
-                            if (!_draft.garnishes.contains(name)) {
-                              _draft.garnishes.add(name);
-                            }
-                          }),
-                        ),
-                      ),
-                    ],
+                  const SectionHeading('食材'),
+                  for (var i = 0; i < _draft.ingredients.length; i++)
+                    _IngredientRow(
+                      key: ObjectKey(_draft.ingredients[i]),
+                      item: _draft.ingredients[i],
+                      onChanged: () => setState(() {}),
+                      onRemove: () =>
+                          setState(() => _draft.ingredients.removeAt(i)),
+                      onUp: i == 0
+                          ? null
+                          : () => setState(() {
+                              final item = _draft.ingredients.removeAt(i);
+                              _draft.ingredients.insert(i - 1, item);
+                            }),
+                      onDown: i == _draft.ingredients.length - 1
+                          ? null
+                          : () => setState(() {
+                              final item = _draft.ingredients.removeAt(i);
+                              _draft.ingredients.insert(i + 1, item);
+                            }),
+                    ),
+                  QuietAction(
+                    label: '添加食材',
+                    icon: FLucideIcons.plus,
+                    onTap: () => setState(
+                      () => _draft.ingredients.add(IngredientDraft()),
+                    ),
+                  ),
+                  _GarnishPicker(
+                    selected: _draft.garnishes,
+                    onToggle: (name) => setState(() {
+                      if (_draft.garnishes.contains(name)) {
+                        _draft.garnishes.remove(name);
+                      } else {
+                        _draft.garnishes.add(name);
+                      }
+                    }),
+                    onAdd: (name) => setState(() {
+                      if (!_draft.garnishes.contains(name)) {
+                        _draft.garnishes.add(name);
+                      }
+                    }),
                   ),
                   const SectionHeading('步骤'),
                   for (var i = 0; i < _draft.steps.length; i++)
@@ -458,51 +453,41 @@ class _CoverPicker extends StatelessWidget {
       children: [
         GestureDetector(
           onTap: onPick,
-          child: ClipRRect(
-            borderRadius: context.radii.cardAll,
-            child: AspectRatio(
-              aspectRatio: 4 / 3,
-              child: current == null
-                  ? DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [
-                            Color.lerp(
-                              colors.primarySoft,
-                              colors.surface,
-                              0.35,
-                            )!,
-                            Color.lerp(
-                              colors.primary,
-                              colors.canvasBase,
-                              0.82,
-                            )!,
-                          ],
+          child: JournalPhoto(
+            large: true,
+            child: current == null
+                ? Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(vertical: 24),
+                    color: colors.primarySoft,
+                    child: Column(
+                      children: [
+                        Icon(
+                          FLucideIcons.camera,
+                          color: colors.primary,
+                          size: 27,
                         ),
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            '添加成品照片',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
-                              color: colors.ink,
-                            ),
+                        const SizedBox(height: 7),
+                        Text(
+                          '添加成品照片',
+                          style: TextStyle(
+                            fontFamily: journalFont,
+                            fontSize: 20,
+                            color: colors.ink,
                           ),
-                          const SizedBox(height: 6),
-                          Text(
-                            '会显示在列表和详情顶部',
-                            style: TextStyle(fontSize: 13, color: colors.muted),
-                          ),
-                        ],
-                      ),
-                    )
-                  : LocalImage(storage: storage, relativePath: current),
-            ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '也可以先写下做法，做好后再补拍',
+                          style: TextStyle(fontSize: 13, color: colors.muted),
+                        ),
+                      ],
+                    ),
+                  )
+                : AspectRatio(
+                    aspectRatio: 1.65,
+                    child: LocalImage(storage: storage, relativePath: current),
+                  ),
           ),
         ),
         if (onClear != null)
@@ -587,8 +572,8 @@ class _LabelPicker extends StatelessWidget {
   }
 }
 
-class _GarnishColumn extends StatelessWidget {
-  const _GarnishColumn({
+class _GarnishPicker extends StatelessWidget {
+  const _GarnishPicker({
     required this.selected,
     required this.onToggle,
     required this.onAdd,
@@ -609,44 +594,24 @@ class _GarnishColumn extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SectionHeading('小料'),
-        for (final name in commonGarnishes) _option(context, name),
-        for (final name in extras) _option(context, name),
-        QuietAction(
-          label: '其他',
-          onTap: () => _addCustom(context),
-          color: colors.muted,
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final name in [...commonGarnishes, ...extras])
+              FilterChipButton(
+                label: name,
+                selected: selected.contains(name),
+                onTap: () => onToggle(name),
+              ),
+            QuietAction(
+              label: '其他',
+              onTap: () => _addCustom(context),
+              color: colors.muted,
+            ),
+          ],
         ),
       ],
-    );
-  }
-
-  Widget _option(BuildContext context, String name) {
-    final colors = context.colors;
-    final chosen = selected.contains(name);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Material(
-        color: chosen ? colors.primarySoft : colors.canvasBase,
-        shape: RoundedRectangleBorder(
-          borderRadius: context.radii.chipAll,
-          side: BorderSide(color: chosen ? colors.primary : dishCardBorder),
-        ),
-        child: InkWell(
-          onTap: () => onToggle(name),
-          borderRadius: context.radii.chipAll,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-            child: Text(
-              name,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: chosen ? FontWeight.w700 : FontWeight.w500,
-                color: chosen ? colors.primary : colors.ink,
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 

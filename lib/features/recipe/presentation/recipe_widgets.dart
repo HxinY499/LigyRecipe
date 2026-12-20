@@ -4,16 +4,9 @@ import 'package:forui/forui.dart';
 import '../../../core/media/image_storage.dart';
 import '../../../core/source/source_link.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../shared/widgets/journal.dart';
 import '../../../shared/widgets/local_image.dart';
 import '../domain/recipe_models.dart';
-
-const dishNameFont = 'ZCOOLKuaiLe';
-
-const dishCardBorder = Color(0xFFE6E1DC);
-
-const logoRose = Color(0xFFE23D6B);
-
-const logoRoseSoft = Color(0xFFF09BB3);
 
 class SectionHeading extends StatelessWidget {
   const SectionHeading(this.text, {super.key});
@@ -24,15 +17,7 @@ class SectionHeading extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(top: 28, bottom: 12),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: 20,
-          fontWeight: FontWeight.w700,
-          height: 1.2,
-          color: context.colors.ink,
-        ),
-      ),
+      child: JournalHeading(text),
     );
   }
 }
@@ -121,7 +106,7 @@ class DifficultyStars extends StatelessWidget {
   final int starCount;
   final String caption;
 
-  /// 和另一行星级共用的格数。小于 [starCount] 时仍按 [starCount] 排。
+  /// 编辑时和另一行星级共用的格数。
   /// 美味程度传 5，三颗星就落在简易程度前三颗的位置上。
   final int? alignTo;
 
@@ -129,10 +114,10 @@ class DifficultyStars extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final stars = value < 1 ? 0 : (value > starCount ? starCount : value);
-    final columns = alignTo == null || alignTo! < starCount
+    final columns = onChanged == null || alignTo == null || alignTo! < starCount
         ? starCount
         : alignTo!;
-    final slotted = alignTo != null || onChanged != null;
+    final slotted = onChanged != null;
     final icons = Row(
       mainAxisSize: slotted ? MainAxisSize.max : MainAxisSize.min,
       children: [
@@ -194,7 +179,7 @@ class LabeledStars extends StatelessWidget {
               caption: caption,
               size: starSize,
               onChanged: onChanged,
-              alignTo: difficultyStarCount,
+              alignTo: onChanged == null ? null : difficultyStarCount,
             ),
           ),
         ],
@@ -227,7 +212,9 @@ class _Star extends StatelessWidget {
       size: size,
       color: color,
     );
-    if (!expand) return icon;
+    if (!expand) {
+      return Padding(padding: const EdgeInsets.only(right: 4), child: icon);
+    }
     return Expanded(
       child: Semantics(
         button: onTap != null,
@@ -270,22 +257,26 @@ class FilterChipButton extends StatelessWidget {
     final colors = context.colors;
     final background = selected
         ? (strong ? colors.primary : colors.primarySoft)
-        : (strong ? colors.fill : Colors.transparent);
+        : colors.surface;
     final foreground = selected
         ? (strong ? colors.onAction : colors.primary)
         : (strong ? colors.ink : colors.muted);
-    return Padding(
-      padding: const EdgeInsets.only(right: 8),
+    return Semantics(
+      selected: selected,
+      button: true,
       child: Material(
         color: background,
-        borderRadius: context.radii.chipAll,
+        shape: RoundedRectangleBorder(
+          borderRadius: context.radii.chipAll,
+          side: BorderSide(color: selected ? colors.primary : colors.line),
+        ),
         child: InkWell(
           onTap: onTap,
           borderRadius: context.radii.chipAll,
           child: Padding(
             padding: EdgeInsets.symmetric(
               horizontal: strong ? 12 : 10,
-              vertical: strong ? 7 : 6,
+              vertical: 8,
             ),
             child: Text(
               label,
@@ -324,44 +315,124 @@ class DishArtwork extends StatelessWidget {
     }
     final colors = context.colors;
     final title = name.trim().isEmpty ? '菜' : name.trim();
-    final mark = title.substring(0, 1);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color.lerp(colors.primarySoft, colors.surface, 0.2)!,
-            Color.lerp(
-              colors.primary,
-              colors.canvasBase,
-              colors.isDark ? 0.42 : 0.76,
-            )!,
-          ],
-        ),
-      ),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Align(
-            alignment: Alignment.bottomRight,
-            child: Padding(
-              padding: const EdgeInsets.only(right: 8, bottom: 4),
-              child: Text(
-                mark,
-                style: TextStyle(
-                  fontSize: 88,
-                  height: 1,
-                  fontWeight: FontWeight.w700,
-                  color: colors.ink.withValues(
-                    alpha: colors.isDark ? 0.14 : 0.07,
-                  ),
-                ),
-              ),
+    final mark = title.characters.first;
+    return ColoredBox(
+      color: colors.primarySoft,
+      child: FractionallySizedBox(
+        widthFactor: .62,
+        heightFactor: .62,
+        child: FittedBox(
+          child: Text(
+            mark,
+            style: TextStyle(
+              fontFamily: journalFont,
+              color: colors.primary,
+              height: 1,
             ),
           ),
-        ],
+        ),
       ),
+    );
+  }
+}
+
+/// Shared layout for a recipe and for one dated entry in the cooking log.
+class JournalEntry extends StatelessWidget {
+  const JournalEntry({
+    super.key,
+    required this.index,
+    required this.name,
+    required this.artwork,
+    required this.metadata,
+    required this.note,
+    required this.onTap,
+    this.onLongPress,
+  });
+
+  final int index;
+  final String name;
+  final Widget artwork;
+  final Widget metadata;
+  final String note;
+  final VoidCallback onTap;
+  final VoidCallback? onLongPress;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Column(
+      children: [
+        InkWell(
+          onTap: onTap,
+          onLongPress: onLongPress,
+          borderRadius: context.radii.blockAll,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final width = (constraints.maxWidth * .31).clamp(78.0, 122.0);
+              return Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 17,
+                  horizontal: 5,
+                ),
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: width,
+                      child: JournalPhoto(
+                        index: index,
+                        child: AspectRatio(aspectRatio: 1, child: artwork),
+                      ),
+                    ),
+                    SizedBox(width: width < 95 ? 14 : 19),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          DefaultTextStyle(
+                            style: TextStyle(
+                              color: colors.primary,
+                              fontSize: 13,
+                              height: 1.35,
+                              fontWeight: FontWeight.w500,
+                            ),
+                            child: metadata,
+                          ),
+                          const SizedBox(height: 5),
+                          Text(
+                            name,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: colors.ink,
+                              fontFamily: journalFont,
+                              fontSize: 23,
+                              height: 1.2,
+                            ),
+                          ),
+                          if (note.isNotEmpty) ...[
+                            const SizedBox(height: 5),
+                            Text(
+                              note,
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: colors.muted,
+                                fontSize: 14,
+                                height: 1.55,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+        const JournalDivider(),
+      ],
     );
   }
 }
@@ -429,8 +500,8 @@ class EmptyHint extends StatelessWidget {
           Text(
             title,
             style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
+              fontSize: 22,
+              fontFamily: journalFont,
               color: colors.ink,
             ),
           ),

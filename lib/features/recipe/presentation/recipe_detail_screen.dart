@@ -8,10 +8,12 @@ import '../../../core/platform/source_launcher.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/ledger_date.dart';
 import '../../../shared/widgets/app_widgets.dart';
+import '../../../shared/widgets/journal.dart';
 import '../../../shared/widgets/local_image.dart';
 import '../../../shared/widgets/photo_viewer.dart';
 import '../domain/recipe_models.dart';
 import 'cook_log_editor_screen.dart';
+import 'cooking_screen.dart';
 import 'recipe_editor_screen.dart';
 import 'recipe_widgets.dart';
 import 'source_pages.dart';
@@ -58,9 +60,21 @@ class _DetailBody extends ConsumerWidget {
     final colors = context.colors;
     final storage = ref.watch(imageStorageProvider);
     final bottom = MediaQuery.paddingOf(context).bottom + 24;
+    final categories = ref.watch(categoriesProvider).valueOrNull;
+    final repo = ref.watch(recipeRepositoryProvider);
     return AppTopBar(
       title: '菜品',
       actions: [
+        AppHeaderAction(
+          icon: recipe.favorite ? Icons.favorite : Icons.favorite_outline,
+          tooltip: recipe.favorite ? '取消收藏' : '收藏',
+          onTap: () => repo.setStatus(recipe.id, favorite: !recipe.favorite),
+        ),
+        AppHeaderAction(
+          icon: recipe.pinned ? Icons.push_pin : Icons.push_pin_outlined,
+          tooltip: recipe.pinned ? '取消置顶' : '置顶',
+          onTap: () => repo.setStatus(recipe.id, pinned: !recipe.pinned),
+        ),
         AppHeaderAction(
           icon: FLucideIcons.squarePen,
           tooltip: '编辑',
@@ -83,31 +97,66 @@ class _DetailBody extends ConsumerWidget {
           padding: EdgeInsets.fromLTRB(16, 4, 16, bottom),
           sliver: SliverList.list(
             children: [
-              ClipRRect(
-                borderRadius: context.radii.cardAll,
-                child: AspectRatio(
-                  aspectRatio: 4 / 3,
-                  child: GestureDetector(
-                    onTap: recipe.coverPath == null
-                        ? null
-                        : () => _openPhoto(context, ref, recipe.coverPath!),
-                    child: DishArtwork(
-                      name: recipe.name,
-                      storage: storage,
-                      imagePath: recipe.coverPath,
+              if (recipe.coverPath != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(3, 12, 3, 20),
+                  child: JournalPhoto(
+                    large: true,
+                    child: AspectRatio(
+                      aspectRatio: 1.65,
+                      child: GestureDetector(
+                        onTap: () =>
+                            _openPhoto(context, ref, recipe.coverPath!),
+                        child: LocalImage(
+                          storage: storage,
+                          relativePath: recipe.coverPath!,
+                        ),
+                      ),
                     ),
                   ),
                 ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      recipe.name,
+                      style: TextStyle(
+                        fontFamily: journalFont,
+                        fontSize: 32,
+                        height: 1.25,
+                        color: colors.ink,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  TextButton.icon(
+                    style: TextButton.styleFrom(
+                      foregroundColor: colors.primary,
+                      backgroundColor: colors.primarySoft,
+                    ),
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) =>
+                            CookLogEditorScreen(recipeId: recipe.id),
+                      ),
+                    ),
+                    icon: const Icon(FLucideIcons.notebookPen, size: 17),
+                    label: const Text('记一次'),
+                  ),
+                ],
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 8),
               Text(
-                recipe.name,
-                style: TextStyle(
-                  fontFamily: dishNameFont,
-                  fontSize: 34,
-                  height: 1.2,
-                  color: colors.ink,
-                ),
+                [
+                  categories
+                          ?.where((item) => item.id == recipe.category)
+                          .firstOrNull
+                          ?.name ??
+                      RecipeCategory.fromValue(recipe.category).label,
+                  '${recipe.servings} 人份',
+                  ...detail.labels,
+                ].join(' · '),
+                style: TextStyle(color: colors.primary, fontSize: 14),
               ),
               const SizedBox(height: 6),
               RecipeMeta(
@@ -125,7 +174,21 @@ class _DetailBody extends ConsumerWidget {
                 value: recipe.taste,
                 starCount: tasteStarCount,
               ),
-              _SectionCard(
+              const SizedBox(height: 14),
+              if (detail.steps.isNotEmpty ||
+                  detail.ingredients.isNotEmpty ||
+                  detail.garnishes.isNotEmpty)
+                AppButton(
+                  onPress: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => CookingScreen(detail: detail),
+                    ),
+                  ),
+                  prefix: const Icon(Icons.soup_kitchen_outlined),
+                  child: const Text('开始做菜'),
+                ),
+              const TimerStrip(),
+              _JournalSection(
                 title: '食材',
                 child: detail.ingredients.isEmpty
                     ? Text('还没有食材', style: TextStyle(color: colors.muted))
@@ -149,13 +212,17 @@ class _DetailBody extends ConsumerWidget {
                                       ),
                                     ),
                                   ),
-                                  Text(
-                                    detail.ingredients[i].amount.isEmpty
-                                        ? '用量未填'
-                                        : detail.ingredients[i].amount,
-                                    style: TextStyle(
-                                      fontSize: 15,
-                                      color: colors.muted,
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Text(
+                                      detail.ingredients[i].amount.isEmpty
+                                          ? '用量未填'
+                                          : detail.ingredients[i].amount,
+                                      textAlign: TextAlign.end,
+                                      style: TextStyle(
+                                        fontSize: 15,
+                                        color: colors.muted,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -164,43 +231,30 @@ class _DetailBody extends ConsumerWidget {
                         ],
                       ),
               ),
-              _SectionCard(
-                title: '小料',
-                child: detail.garnishes.isEmpty
-                    ? Text('未选', style: TextStyle(color: colors.muted))
-                    : Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          for (var i = 0; i < detail.garnishes.length; i++)
-                            Padding(
-                              padding: EdgeInsets.only(
-                                bottom: i == detail.garnishes.length - 1
-                                    ? 0
-                                    : 8,
-                              ),
-                              child: Text(
-                                detail.garnishes[i],
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  color: colors.ink,
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-              ),
-              _SectionCard(
+              if (detail.garnishes.isNotEmpty)
+                _JournalSection(
+                  title: '小料',
+                  child: Text(
+                    detail.garnishes.join('、'),
+                    style: TextStyle(color: colors.ink, fontSize: 16),
+                  ),
+                ),
+              _JournalSection(
                 title: '步骤',
                 child: detail.steps.isEmpty
                     ? Text('还没有步骤', style: TextStyle(color: colors.muted))
                     : Column(
                         children: [
                           for (var i = 0; i < detail.steps.length; i++)
-                            _StepTile(index: i, step: detail.steps[i]),
+                            _StepTile(
+                              index: i,
+                              step: detail.steps[i],
+                              recipeName: recipe.name,
+                            ),
                         ],
                       ),
               ),
-              _SectionCard(
+              _JournalSection(
                 title: '教程来源',
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -225,7 +279,7 @@ class _DetailBody extends ConsumerWidget {
                   ],
                 ),
               ),
-              _SectionCard(
+              _JournalSection(
                 title: '做菜记录',
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -241,19 +295,6 @@ class _DetailBody extends ConsumerWidget {
                         ),
                       _LogTile(view: detail.logs[i]),
                     ],
-                    const SizedBox(height: 8),
-                    AppButton(
-                      onPress: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) =>
-                                CookLogEditorScreen(recipeId: recipe.id),
-                          ),
-                        );
-                      },
-                      prefix: const Icon(FLucideIcons.notebookPen),
-                      child: const Text('记一次'),
-                    ),
                   ],
                 ),
               ),
@@ -276,49 +317,37 @@ class _DetailBody extends ConsumerWidget {
   }
 }
 
-class _SectionCard extends StatelessWidget {
-  const _SectionCard({required this.title, required this.child});
+class _JournalSection extends StatelessWidget {
+  const _JournalSection({required this.title, required this.child});
 
   final String title;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
     return Padding(
-      padding: const EdgeInsets.only(top: 14),
-      child: Material(
-        color: colors.canvasBase,
-        shape: context.radii.cardShape(
-          side: const BorderSide(color: dishCardBorder),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  height: 1.2,
-                  color: colors.ink,
-                ),
-              ),
-              const SizedBox(height: 12),
-              child,
-            ],
-          ),
-        ),
+      padding: const EdgeInsets.only(top: 22),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const JournalDivider(),
+          const SizedBox(height: 16),
+          JournalHeading(title),
+          const SizedBox(height: 13),
+          child,
+        ],
       ),
     );
   }
 }
 
 class _StepTile extends ConsumerWidget {
-  const _StepTile({required this.index, required this.step});
+  const _StepTile({
+    required this.index,
+    required this.step,
+    required this.recipeName,
+  });
+  final String recipeName;
 
   final int index;
   final StepRow step;
@@ -329,7 +358,7 @@ class _StepTile extends ConsumerWidget {
     final storage = ref.watch(imageStorageProvider);
     final timer = step.timerMinutes;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.only(bottom: 14),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -338,16 +367,15 @@ class _StepTile extends ConsumerWidget {
             height: 28,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: colors.canvasBase,
+              color: colors.primarySoft,
               shape: BoxShape.circle,
-              border: Border.all(color: colors.line),
             ),
             child: Text(
               '${index + 1}',
               style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: colors.ink,
+                fontFamily: journalFont,
+                fontSize: 18,
+                color: colors.primary,
               ),
             ),
           ),
@@ -389,7 +417,8 @@ class _StepTile extends ConsumerWidget {
                     onTap: () => showStepTimer(
                       context,
                       minutes: timer,
-                      title: '第 ${index + 1} 步',
+                      title: '$recipeName · 第 ${index + 1} 步',
+                      stepId: step.id,
                     ),
                   ),
               ],

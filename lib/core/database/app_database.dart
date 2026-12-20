@@ -1,9 +1,20 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
+import 'default_categories.dart';
 import 'default_tags.dart';
 
 part 'app_database.g.dart';
+
+@DataClassName('CategoryRow')
+class DishCategories extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text().unique()();
+  IntColumn get sortOrder => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
 
 @DataClassName('RecipeRow')
 class Recipes extends Table {
@@ -15,6 +26,8 @@ class Recipes extends Table {
   IntColumn get difficulty => integer().withDefault(const Constant(3))();
   TextColumn get category => text().withDefault(const Constant('other'))();
   IntColumn get taste => integer().withDefault(const Constant(2))();
+  BoolColumn get favorite => boolean().withDefault(const Constant(false))();
+  BoolColumn get pinned => boolean().withDefault(const Constant(false))();
   BoolColumn get wantToCook => boolean().withDefault(const Constant(false))();
   BoolColumn get cookOften => boolean().withDefault(const Constant(false))();
   BoolColumn get hasCooked => boolean().withDefault(const Constant(false))();
@@ -142,6 +155,7 @@ class RecipeSources extends Table {
 
 @DriftDatabase(
   tables: [
+    DishCategories,
     Recipes,
     RecipeGarnishes,
     RecipeLabels,
@@ -160,13 +174,14 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (migrator) async {
       await migrator.createAll();
       await _seedTags();
+      await _seedCategories();
     },
     onUpgrade: (migrator, from, to) async {
       if (from < 2) {
@@ -218,11 +233,40 @@ class AppDatabase extends _$AppDatabase {
           )
         ''');
       }
+      if (from < 5) {
+        await migrator.createTable(dishCategories);
+        if ((await (select(dishCategories)..limit(1)).get()).isEmpty) {
+          await _seedCategories();
+        }
+        final columns = await customSelect('PRAGMA table_info(recipes)').get();
+        final names = columns.map((row) => row.read<String>('name')).toSet();
+        if (!names.contains('favorite')) {
+          await migrator.addColumn(recipes, recipes.favorite);
+        }
+        if (!names.contains('pinned')) {
+          await migrator.addColumn(recipes, recipes.pinned);
+        }
+      }
     },
     beforeOpen: (_) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },
   );
+
+  Future<void> _seedCategories() async {
+    await batch((batch) {
+      for (final category in RecipeCategory.values) {
+        batch.insert(
+          dishCategories,
+          DishCategoriesCompanion.insert(
+            id: category.value,
+            name: category.label,
+            sortOrder: category.index,
+          ),
+        );
+      }
+    });
+  }
 
   Future<void> _seedTags() async {
     await batch((batch) {

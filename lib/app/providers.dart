@@ -52,3 +52,9 @@ final recipeDetailProvider = StreamProvider.family<RecipeDetail?, String>((
 final recipeFilterProvider = StateProvider<RecipeFilter>(
   (ref) => const RecipeFilter(),
 );
+
+final categoriesProvider = StreamProvider<List<CategoryRow>>(
+  (ref) => ref.watch(recipeRepositoryProvider).watchCategories(),
+);
+
+final recipeSortProvider = StateProvider<RecipeSort>((ref) => RecipeSort.count);

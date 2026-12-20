@@ -3,31 +3,42 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/app.dart';
+import 'app/providers.dart';
+import 'features/recipe/domain/recipe_models.dart';
+import 'features/recipe/application/kitchen_timers.dart';
 import 'core/appearance/appearance.dart';
 import 'core/media/image_storage.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final warmUp = ImageStorage.warmUp();
-  final appearance = await _loadAppearance();
+  SharedPreferences? prefs;
+  AppearanceConfig? appearance;
+  try {
+    prefs = await SharedPreferences.getInstance();
+    appearance = await loadAppearanceConfig(prefs);
+  } on Exception {
+    // 偏好不可用时仍可使用本地菜谱。
+  }
   await warmUp;
+  final sort = prefs?.getString('recipeSort');
   runApp(
     ProviderScope(
       overrides: [
-        if (appearance != null)
+        kitchenTimersProvider.overrideWith(
+          (ref) => KitchenTimers(prefs: prefs),
+        ),
+        recipeSortProvider.overrideWith(
+          (ref) =>
+              RecipeSort.values.where((v) => v.name == sort).firstOrNull ??
+              RecipeSort.count,
+        ),
+        if (appearance case final config?)
           appearanceProvider.overrideWith(
-            () => AppearanceController.seeded(appearance),
+            () => AppearanceController.seeded(config),
           ),
       ],
       child: const LigyRecipeApp(),
     ),
   );
-}
-
-Future<AppearanceConfig?> _loadAppearance() async {
-  try {
-    return await loadAppearanceConfig(await SharedPreferences.getInstance());
-  } on Exception {
-    return null;
-  }
 }

@@ -76,6 +76,38 @@ void main() {
     expect(detail.steps.map((row) => row.timerMinutes), [2, 5]);
   });
 
+  test(
+    'journal uses the latest cooking date and each log’s own first photo',
+    () async {
+      final id = await repository.saveRecipe(
+        RecipeDraft(name: '鱼香茄子', coverPath: 'cover.jpg'),
+      );
+      final latest = await repository.addCookLog(
+        recipeId: id,
+        cookedOn: DateTime(2026, 12, 10),
+        tastiness: 5,
+        changes: '少放糖',
+        photoPaths: const ['first.jpg', 'second.jpg'],
+      );
+      await repository.addCookLog(
+        recipeId: id,
+        cookedOn: DateTime(2026, 12, 2),
+        tastiness: 3,
+        changes: '有点甜',
+        photoPaths: const [],
+      );
+      final summary = (await repository.loadSummaries()).single;
+      expect(summary.cookCount, 2);
+      expect(summary.lastCookedOn, '2026-12-10');
+      expect(summary.lastChanges, '少放糖');
+      final logs = await repository.loadCookLogs();
+      expect(logs.first.coverPath, 'first.jpg');
+      expect(logs.last.coverPath, 'cover.jpg');
+      await repository.deleteCookLog(latest);
+      expect((await repository.loadSummaries()).single.lastChanges, '有点甜');
+    },
+  );
+
   test('cook log marks the dish as cooked and keeps the change note', () async {
     final id = await repository.saveRecipe(RecipeDraft(name: '青椒肉丝'));
     await repository.addCookLog(

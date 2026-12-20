@@ -13,14 +13,21 @@ import io.flutter.plugin.common.MethodChannel
  * 教程链接和分享进来的文本。
  *
  * 打开来源时先按平台拉起对应 App 的那条页面；手机没装这个 App 时改用浏览器。
- * 桌面图标只有砧板这一款。以前切到别的图标时，这个启动入口会被关掉，
- * 所以每次进来都把它重新打开。
+ * 旧版本切换桌面图标时可能关闭默认启动入口，每次启动时确保它已启用。
  */
 class MainActivity : FlutterActivity() {
 
     companion object {
         private const val PLATFORM_CHANNEL = "com.ligy.ligy_recipe/platform"
         private const val LAUNCHER_ALIAS = "LauncherDark"
+    }
+
+    private val kitchen by lazy { KitchenPlatform(this) }
+
+    @Deprecated("Forward to the system document picker")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        kitchen.onResult(requestCode, resultCode, data)
     }
 
     private var platformChannel: MethodChannel? = null
@@ -59,7 +66,7 @@ class MainActivity : FlutterActivity() {
                         result.success(text)
                     }
                     "openSource" -> openSource(call.argument("platform"), call.argument("appUrl"), call.argument("pageUrl"), result)
-                    else -> result.notImplemented()
+                    else -> kitchen.handle(call, result)
                 }
             }
         }

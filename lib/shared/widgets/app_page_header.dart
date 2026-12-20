@@ -5,6 +5,7 @@ import 'package:forui/forui.dart';
 
 import '../../core/theme/app_text.dart';
 import '../../core/theme/app_theme.dart';
+import 'journal.dart';
 
 /// ── 页头设计令牌（唯一真相源）──────────────────────────────
 ///
@@ -123,15 +124,9 @@ const double _kGlassOpacity = 0.82;
 /// 0.55 是让 `ink` 压在最坏那张照片上仍能过 WCAG AA 的下限。
 const double _kChromeScrimOpacity = 0.55;
 
-/// 页头标题统一样式（折叠态基准）。
-///
-/// - 标题用半粗体，主金额保留更高的视觉权重。
-/// - 字距走 [AppText.tracking]：中文标题收紧一点更精致（现代 App 的通用手法）。
-///   这里曾是写死的 -0.2 / -0.6 两个人工值，那条曲线正是按它们锚定的，
-///   所以换成统一规则后本页头观感不变——但全应用其余大字号从此和它一致。
 TextStyle kAppHeaderTitleStyle(AppColors colors) => TextStyle(
   fontSize: _kTitleSizeCollapsed,
-  fontWeight: FontWeight.w600,
+  fontFamily: journalFont,
   height: _kTitleHeight,
   letterSpacing: AppText.tracking(_kTitleSizeCollapsed),
   color: colors.ink,
@@ -690,7 +685,7 @@ class AppTopBar extends StatelessWidget {
     return Material(
       // 页底仍然要解析：壁纸模式下它是透明的，壁纸从这里透上来。
       color: backgroundColor ?? context.colors.canvas,
-      child: page,
+      child: backgroundColor == null ? JournalPaper(child: page) : page,
     );
   }
 }

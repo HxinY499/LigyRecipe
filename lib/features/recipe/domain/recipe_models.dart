@@ -1,5 +1,7 @@
 import '../../../core/database/app_database.dart';
 
+export '../../../core/database/default_categories.dart';
+
 const difficultyStarCount = 5;
 
 const defaultDifficultyStars = 3;
@@ -8,23 +10,6 @@ int difficultyStars(int value) {
   if (value < 1) return 1;
   if (value > difficultyStarCount) return difficultyStarCount;
   return value;
-}
-
-enum RecipeCategory {
-  meat('meat', '荤菜'),
-  vegetable('vegetable', '素菜'),
-  noodle('noodle', '面食'),
-  dessert('dessert', '甜品'),
-  other('other', '其他');
-
-  const RecipeCategory(this.value, this.label);
-
-  final String value;
-  final String label;
-
-  static RecipeCategory fromValue(String? value) =>
-      RecipeCategory.values.where((item) => item.value == value).firstOrNull ??
-      RecipeCategory.other;
 }
 
 int tasteStars(int value) {
@@ -45,7 +30,34 @@ const tastinessLabels = {1: '不太好吃', 2: '一般', 3: '还行', 4: '好吃
 
 String tastinessLabel(int value) => tastinessLabels[value] ?? '$value';
 
-enum RecipeStatusFilter { want, often, cooked }
+enum RecipeStatusFilter { want, often, cooked, favorite }
+
+enum RecipeSort {
+  count('做过最多'),
+  newest('最近添加'),
+  recent('最近做过'),
+  taste('美味优先'),
+  duration('耗时最短');
+
+  const RecipeSort(this.label);
+  final String label;
+
+  List<RecipeSummary> apply(Iterable<RecipeSummary> rows) {
+    int time(RecipeSummary r) =>
+        r.durationMinutes > 0 ? r.durationMinutes : 0x7fffffff;
+    return rows.toList()..sort((a, b) {
+      if (a.pinned != b.pinned) return a.pinned ? -1 : 1;
+      final byKey = switch (this) {
+        count => compareByCookCount(a, b),
+        newest => b.createdAt.compareTo(a.createdAt),
+        recent => (b.lastCookedOn ?? '').compareTo(a.lastCookedOn ?? ''),
+        taste => b.taste.compareTo(a.taste),
+        duration => time(a).compareTo(time(b)),
+      };
+      return byKey != 0 ? byKey : compareByCookCount(a, b);
+    });
+  }
+}
 
 class RecipeFilter {
   const RecipeFilter({this.query = '', this.status, this.tagId, this.category});
@@ -91,7 +103,11 @@ class RecipeSummary {
     required this.ingredientNames,
     required this.cookCount,
     this.lastCookedOn,
+    this.lastChanges = '',
     required this.updatedAt,
+    this.favorite = false,
+    this.pinned = false,
+    this.createdAt = 0,
   });
 
   final String id;
@@ -114,7 +130,11 @@ class RecipeSummary {
 
   /// 最近一次做菜的日期，`yyyy-MM-dd`。没有记录时为空。
   final String? lastCookedOn;
+  final String lastChanges;
   final int updatedAt;
+  final int createdAt;
+  final bool favorite;
+  final bool pinned;
 }
 
 /// 做过次数高的在前。次数相同，最近一次做菜日期更近的在前。还相同，按菜名排序。
@@ -133,6 +153,8 @@ List<RecipeSummary> sortByCookCount(List<RecipeSummary> rows) {
 
 bool recipeMatches(RecipeSummary summary, RecipeFilter filter) {
   switch (filter.status) {
+    case RecipeStatusFilter.favorite:
+      if (!summary.favorite) return false;
     case RecipeStatusFilter.want:
       if (!summary.wantToCook) return false;
     case RecipeStatusFilter.often:

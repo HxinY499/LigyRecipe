@@ -22,6 +22,72 @@ class RecipeRepository {
         .asyncMap((_) => loadSummaries());
   }
 
+  Stream<List<CategoryRow>> watchCategories() => (_db.select(
+    _db.dishCategories,
+  )..orderBy([(row) => OrderingTerm.asc(row.sortOrder)])).watch();
+
+  Future<String> saveCategory(String name, {String? id}) =>
+      _db.transaction(() async {
+        final clean = name.trim();
+        if (clean.isEmpty ||
+            clean.runes.length > 16 ||
+            clean == '全部' ||
+            clean == '收藏') {
+          throw const FormatException('请输入 1 至 16 个字的分类名，避开「全部」和「收藏」');
+        }
+        if (id == 'other') throw const FormatException('「其他」是保留分类');
+        final table = _db.dishCategories;
+        final rows = await _db.select(table).get();
+        if (rows.any(
+          (row) =>
+              row.name.toLowerCase() == clean.toLowerCase() && row.id != id,
+        )) {
+          throw const FormatException('这个分类已经有了');
+        }
+        if (id != null) {
+          await (_db.update(table)..where((t) => t.id.equals(id))).write(
+            DishCategoriesCompanion(name: Value(clean)),
+          );
+          return id;
+        }
+        final key = _uuid.v4();
+        await _db
+            .into(table)
+            .insert(
+              DishCategoriesCompanion.insert(
+                id: key,
+                name: clean,
+                sortOrder: rows.fold<int>(
+                  0,
+                  (n, r) => r.sortOrder >= n ? r.sortOrder + 1 : n,
+                ),
+              ),
+            );
+        return key;
+      });
+
+  Future<void> reorderCategories(List<String> ids) => _db.transaction(() async {
+    final table = _db.dishCategories;
+    final current = await _db.select(table).get();
+    if (ids.length != current.length ||
+        !ids.toSet().containsAll(current.map((r) => r.id))) {
+      throw const FormatException('分类已更新，请重新排序');
+    }
+    for (var i = 0; i < ids.length; i++) {
+      await (_db.update(table)..where((t) => t.id.equals(ids[i]))).write(
+        DishCategoriesCompanion(sortOrder: Value(i)),
+      );
+    }
+  });
+
+  Future<void> deleteCategory(String id) => _db.transaction(() async {
+    if (id == 'other') throw const FormatException('「其他」是保留分类');
+    await (_db.update(_db.recipes)..where((r) => r.category.equals(id))).write(
+      const RecipesCompanion(category: Value('other')),
+    );
+    await (_db.delete(_db.dishCategories)..where((r) => r.id.equals(id))).go();
+  });
+
   Stream<List<TagRow>> watchTags() {
     return (_db.select(_db.tags)..orderBy([
           (row) => OrderingTerm.asc(row.groupKey),
@@ -82,12 +148,15 @@ class RecipeRepository {
     }
     final logs = await _db.select(_db.cookLogs).get();
     final cookCounts = <String, int>{};
-    final lastCooked = <String, String>{};
+    final latest = <String, CookLogRow>{};
     for (final log in logs) {
       cookCounts[log.recipeId] = (cookCounts[log.recipeId] ?? 0) + 1;
-      final current = lastCooked[log.recipeId];
-      if (current == null || log.cookedOn.compareTo(current) > 0) {
-        lastCooked[log.recipeId] = log.cookedOn;
+      final current = latest[log.recipeId];
+      if (current == null ||
+          log.cookedOn.compareTo(current.cookedOn) > 0 ||
+          (log.cookedOn == current.cookedOn &&
+              log.createdAt > current.createdAt)) {
+        latest[log.recipeId] = log;
       }
     }
     return [
@@ -95,6 +164,9 @@ class RecipeRepository {
         RecipeSummary(
           id: recipe.id,
           name: recipe.name,
+          favorite: recipe.favorite,
+          pinned: recipe.pinned,
+          createdAt: recipe.createdAt,
           coverPath: recipe.coverPath,
           servings: recipe.servings,
           durationMinutes: recipe.durationMinutes,
@@ -108,7 +180,8 @@ class RecipeRepository {
           labels: labelsByRecipe[recipe.id] ?? const [],
           ingredientNames: ingredientsByRecipe[recipe.id] ?? const [],
           cookCount: cookCounts[recipe.id] ?? 0,
-          lastCookedOn: lastCooked[recipe.id],
+          lastCookedOn: latest[recipe.id]?.cookedOn,
+          lastChanges: latest[recipe.id]?.changes ?? '',
           updatedAt: recipe.updatedAt,
         ),
     ];
@@ -156,7 +229,10 @@ class RecipeRepository {
     final logs =
         await (_db.select(_db.cookLogs)
               ..where((row) => row.recipeId.equals(id))
-              ..orderBy([(row) => OrderingTerm.desc(row.cookedOn)]))
+              ..orderBy([
+                (row) => OrderingTerm.desc(row.cookedOn),
+                (row) => OrderingTerm.desc(row.createdAt),
+              ]))
             .get();
     final logIds = logs.map((row) => row.id).toList();
     final photos = logIds.isEmpty
@@ -195,11 +271,15 @@ class RecipeRepository {
     final recipes = await _db.select(_db.recipes).get();
     final names = {for (final recipe in recipes) recipe.id: recipe.name};
     final covers = {for (final recipe in recipes) recipe.id: recipe.coverPath};
-    final photos = await (_db.select(
-      _db.cookLogPhotos,
-    )..where((row) => row.cookLogId.isIn(logs.map((log) => log.id)))).get();
+    final photos =
+        await (_db.select(_db.cookLogPhotos)
+              ..where((row) => row.cookLogId.isIn(logs.map((log) => log.id)))
+              ..orderBy([(row) => OrderingTerm.asc(row.sortOrder)]))
+            .get();
+    final logCovers = <String, String>{};
     final counts = <String, int>{};
     for (final photo in photos) {
+      logCovers.putIfAbsent(photo.cookLogId, () => photo.imagePath);
       counts[photo.cookLogId] = (counts[photo.cookLogId] ?? 0) + 1;
     }
     return [
@@ -212,7 +292,7 @@ class RecipeRepository {
           tastiness: log.tastiness,
           changes: log.changes,
           photoCount: counts[log.id] ?? 0,
-          coverPath: covers[log.recipeId],
+          coverPath: logCovers[log.id] ?? covers[log.recipeId],
         ),
     ];
   }
@@ -227,9 +307,13 @@ class RecipeRepository {
     final servings = draft.servings < 1 ? 1 : draft.servings;
     final difficulty = difficultyStars(draft.difficulty);
     final taste = tasteStars(draft.taste);
-    final category = RecipeCategory.fromValue(draft.category).value;
+
     final duration = draft.durationMinutes < 0 ? 0 : draft.durationMinutes;
     await _db.transaction(() async {
+      final selected = await (_db.select(
+        _db.dishCategories,
+      )..where((row) => row.id.equals(draft.category))).getSingleOrNull();
+      final category = selected?.id ?? 'other';
       final existing = await (_db.select(
         _db.recipes,
       )..where((row) => row.id.equals(id))).getSingleOrNull();
@@ -300,12 +384,16 @@ class RecipeRepository {
 
   Future<void> setStatus(
     String id, {
+    bool? favorite,
+    bool? pinned,
     bool? wantToCook,
     bool? cookOften,
     bool? hasCooked,
   }) async {
     await (_db.update(_db.recipes)..where((row) => row.id.equals(id))).write(
       RecipesCompanion(
+        favorite: favorite == null ? const Value.absent() : Value(favorite),
+        pinned: pinned == null ? const Value.absent() : Value(pinned),
         wantToCook: wantToCook == null
             ? const Value.absent()
             : Value(wantToCook),

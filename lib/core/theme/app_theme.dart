@@ -90,20 +90,20 @@ class AppColors extends ThemeExtension<AppColors> {
     return base;
   }
 
-  /// 浅色：页底、卡片和输入框都是纯白，靠描边分开。文字用偏棕的深墨色。
+  /// 浅色：米色纸张、暖白相纸、棕色墨水和朱红标记。
   static const light = AppColors(
     brightness: Brightness.light,
-    ink: Color(0xFF2C221C),
-    muted: Color(0xFF6F5E53),
+    ink: Color(0xFF4C332C),
+    muted: Color(0xFF786153),
     inactive: Color(0xFF9A887A),
     faint: Color(0xFFCDBBAE),
-    canvasBase: Color(0xFFFFFFFF),
-    surface: Color(0xFFFFFFFF),
+    canvasBase: Color(0xFFFFFAED),
+    surface: Color(0xFFFFFEF9),
     line: Color(0xFFE4D3C4),
     lineSoft: Color(0xFFF0E4D8),
     fill: Color(0xFFFFFFFF),
-    primary: Color(0xFFCC6234),
-    primarySoft: Color(0xFFF8E6D6),
+    primary: Color(0xFFBF422F),
+    primarySoft: Color(0xFFFBE5DA),
     expense: Color(0xFFB74739),
     expenseSoft: Color(0xFFFCF1EF),
     income: Color(0xFF197458),
@@ -112,8 +112,8 @@ class AppColors extends ThemeExtension<AppColors> {
     dangerSoft: Color(0xFFF8E8E4),
     success: Color(0xFF2E7D32),
     accent: Color(0xFFE5A62E),
-    pressed: Color(0x0FCC6234),
-    ripple: Color(0x0ACC6234),
+    pressed: Color(0x0FBF422F),
+    ripple: Color(0x0ABF422F),
     barrier: Color(0x73000000),
     shadowCard: _shadowCardLight,
     shadowHeroPrimary: _shadowHeroPrimaryLight,
@@ -129,17 +129,17 @@ class AppColors extends ThemeExtension<AppColors> {
   ///   等于没有反馈。
   static const dark = AppColors(
     brightness: Brightness.dark,
-    ink: Color(0xFFF6EEE6),
-    muted: Color(0xFFC4B2A4),
+    ink: Color(0xFFFFF2DC),
+    muted: Color(0xFFD5BBA6),
     inactive: Color(0xFF8C7B6E),
     faint: Color(0xFF6E5E52),
-    canvasBase: Color(0xFF16110E),
-    surface: Color(0xFF241C17),
-    line: Color(0xFF3F342C),
-    lineSoft: Color(0xFF312820),
+    canvasBase: Color(0xFF26221D),
+    surface: Color(0xFF383026),
+    line: Color(0xFF57463A),
+    lineSoft: Color(0xFF45392F),
     fill: Color(0xFF2E261F),
-    primary: Color(0xFFE89262),
-    primarySoft: Color(0xFF3E2C22),
+    primary: Color(0xFFF39982),
+    primarySoft: Color(0xFF51332B),
     expense: Color(0xFFF19786),
     expenseSoft: Color(0xFF342827),
     income: Color(0xFF79D4B2),
@@ -148,8 +148,8 @@ class AppColors extends ThemeExtension<AppColors> {
     dangerSoft: Color(0xFF37231F),
     success: Color(0xFF6BBE70),
     accent: Color(0xFFE9B44C),
-    pressed: Color(0x1FE89262),
-    ripple: Color(0x14E89262),
+    pressed: Color(0x1FF39982),
+    ripple: Color(0x14F39982),
     barrier: Color(0x99000000),
     shadowCard: _shadowCardDark,
     shadowHeroPrimary: _shadowHeroPrimaryDark,
@@ -414,7 +414,7 @@ class AppColors extends ThemeExtension<AppColors> {
   /// 卡片没有跟着压到纯黑（`#120E0B` 而不是 `#000000`）：深色下卡片是靠自己
   /// 比页底更亮才浮起来的（阴影在深底上几乎不可见），页底和卡片同为纯黑会让
   /// 整页糊成一片，反而看不出有卡片。分割线同理要跟着抬一档，
-  /// 否则纯黑底上 `#3F342C` 的线会变成三条抢眼的亮痕。
+  /// 否则纯黑底上 `#57463A` 的线会变成三条抢眼的亮痕。
   AppColors withTrueBlack() => copyWith(
     canvasBase: const Color(0xFF000000),
     surface: const Color(0xFF120E0B),
@@ -589,14 +589,14 @@ const _heroGradientDark = LinearGradient(
 );
 
 const _shadowHeroPrimaryLight = [
-  BoxShadow(color: Color(0x19CC6234), offset: Offset(0, 5), blurRadius: 16),
-  BoxShadow(color: Color(0x10CC6234), offset: Offset(0, 1), blurRadius: 3),
+  BoxShadow(color: Color(0x19BF422F), offset: Offset(0, 5), blurRadius: 16),
+  BoxShadow(color: Color(0x10BF422F), offset: Offset(0, 1), blurRadius: 3),
 ];
 
 /// 深色下彩色光晕要收一半：深底上的高饱和光晕会糊成一团发光的雾。
 const _shadowHeroPrimaryDark = [
-  BoxShadow(color: Color(0x0DE89262), offset: Offset(0, 5), blurRadius: 16),
-  BoxShadow(color: Color(0x08E89262), offset: Offset(0, 1), blurRadius: 3),
+  BoxShadow(color: Color(0x0DF39982), offset: Offset(0, 5), blurRadius: 16),
+  BoxShadow(color: Color(0x08F39982), offset: Offset(0, 1), blurRadius: 3),
 ];
 
 /// 取色板 / 圆角阶梯的终端写法：`context.colors.ink`、`context.radii.card`。

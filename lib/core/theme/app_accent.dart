@@ -7,7 +7,7 @@ import 'color_shift.dart';
 /// 手挑而不是从某支基色算出来的：`light` / `dark` 两支是分别为「压在白底上」
 /// 和「压在深底上」挑的，深色那支必须更亮，否则会糊进深页面。
 enum AppAccent {
-  clay('陶', Color(0xFFCC6234), Color(0xFFE89262)),
+  clay('陶', Color(0xFFBF422F), Color(0xFFF39982)),
   blue('蓝', Color(0xFF5190F2), Color(0xFF6FA5F5)),
   teal('青', Color(0xFF2A9B94), Color(0xFF4DB8B0)),
   indigo('靛', Color(0xFF5C6AE8), Color(0xFF8894F5)),

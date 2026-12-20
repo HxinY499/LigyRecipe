@@ -10,6 +10,7 @@
 struct _MyApplication {
   GtkApplication parent_instance;
   char** dart_entrypoint_arguments;
+  guint cooking_inhibit;
 };
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
@@ -17,6 +18,27 @@ G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
 // Called when first Flutter frame received.
 static void first_frame_cb(MyApplication* self, FlView* view) {
   gtk_widget_show(gtk_widget_get_toplevel(GTK_WIDGET(view)));
+}
+
+// Only inhibit idle screen blanking while a cooking session is open.
+static void on_kitchen_method(FlMethodChannel* channel, FlMethodCall* call,
+                              gpointer data) {
+  MyApplication* self = MY_APPLICATION(data);
+  if (g_strcmp0(fl_method_call_get_name(call), "keepAwake") != 0) {
+    fl_method_call_respond_not_implemented(call, nullptr);
+    return;
+  }
+  GtkApplication* app = GTK_APPLICATION(self);
+  const gboolean enabled = fl_value_get_bool(fl_method_call_get_args(call));
+  if (enabled && self->cooking_inhibit == 0) {
+    self->cooking_inhibit = gtk_application_inhibit(
+        app, gtk_application_get_active_window(app), GTK_APPLICATION_INHIBIT_IDLE,
+        "里格菜谱正在显示做菜步骤");
+  } else if (!enabled && self->cooking_inhibit != 0) {
+    gtk_application_uninhibit(app, self->cooking_inhibit);
+    self->cooking_inhibit = 0;
+  }
+  fl_method_call_respond_success(call, nullptr, nullptr);
 }
 
 // Implements GApplication::activate.
@@ -74,6 +96,12 @@ static void my_application_activate(GApplication* application) {
   gtk_widget_realize(GTK_WIDGET(view));
 
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
+  g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
+  g_autoptr(FlMethodChannel) kitchen = fl_method_channel_new(
+      fl_engine_get_binary_messenger(fl_view_get_engine(view)),
+      "com.ligy.ligy_recipe/platform", FL_METHOD_CODEC(codec));
+  fl_method_channel_set_method_call_handler(kitchen, on_kitchen_method, self,
+                                            nullptr);
 
   gtk_widget_grab_focus(GTK_WIDGET(view));
 }

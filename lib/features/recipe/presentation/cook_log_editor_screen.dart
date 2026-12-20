@@ -4,9 +4,9 @@ import 'package:forui/forui.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../app/providers.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/ledger_date.dart';
 import '../../../shared/widgets/app_widgets.dart';
+import '../../../shared/widgets/journal.dart';
 import '../../../shared/widgets/local_image.dart';
 import '../application/recipe_repository.dart';
 import '../domain/recipe_models.dart';
@@ -99,7 +99,6 @@ class _CookLogEditorScreenState extends ConsumerState<CookLogEditorScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
     final storage = ref.watch(imageStorageProvider);
     return PopScope(
       canPop: _allowPop,
@@ -124,7 +123,7 @@ class _CookLogEditorScreenState extends ConsumerState<CookLogEditorScreen> {
             MediaQuery.paddingOf(context).bottom + 24,
           ),
           children: [
-            Text('日期', style: TextStyle(color: colors.muted, fontSize: 13)),
+            const JournalHeading('日期', size: 20),
             const SizedBox(height: 8),
             AppButton(
               onPress: _pickDay,
@@ -132,7 +131,7 @@ class _CookLogEditorScreenState extends ConsumerState<CookLogEditorScreen> {
               child: Text('${formatDay(_day)} ${formatWeekday(_day)}'),
             ),
             const SizedBox(height: 16),
-            Text('好吃程度', style: TextStyle(color: colors.muted, fontSize: 13)),
+            const JournalHeading('好吃程度', size: 20),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -147,24 +146,25 @@ class _CookLogEditorScreenState extends ConsumerState<CookLogEditorScreen> {
               ],
             ),
             const SizedBox(height: 16),
+            const JournalHeading('这次改了什么', size: 20),
+            const SizedBox(height: 10),
             AppTextField(
               controller: _changes,
-              label: const Text('这次改了什么'),
               hint: '例如少盐、多炖了十分钟',
               multiline: true,
               minLines: 3,
               maxLines: 6,
             ),
             const SizedBox(height: 16),
-            Text('照片', style: TextStyle(color: colors.muted, fontSize: 13)),
+            const JournalHeading('照片', size: 20),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
-                for (final path in _photos)
-                  ClipRRect(
-                    borderRadius: context.radii.chipAll,
+                for (final (index, path) in _photos.indexed)
+                  JournalPhoto(
+                    index: index,
                     child: SizedBox.square(
                       dimension: 84,
                       child: LocalImage(storage: storage, relativePath: path),

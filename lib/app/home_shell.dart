@@ -8,12 +8,11 @@ import '../core/platform/incoming_share.dart';
 import '../core/theme/app_motion.dart';
 import '../core/theme/app_theme.dart';
 import '../features/recipe/presentation/cook_log_list_screen.dart';
-import '../features/recipe/presentation/recipe_editor_screen.dart';
 import '../features/recipe/presentation/recipe_list_screen.dart';
-import '../features/recipe/presentation/recipe_widgets.dart';
 import '../features/recipe/presentation/source_pages.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../shared/widgets/app_widgets.dart';
+import '../shared/widgets/journal.dart';
 import 'providers.dart';
 
 class HomeShell extends ConsumerStatefulWidget {
@@ -78,12 +77,6 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     _controller.jumpToPage(value);
   }
 
-  Future<void> _createRecipe() {
-    return Navigator.of(
-      context,
-    ).push<void>(MaterialPageRoute(builder: (_) => const RecipeEditorScreen()));
-  }
-
   @override
   Widget build(BuildContext context) {
     final floating = ref.watch(navBarStyleProvider) == NavBarStyle.floating;
@@ -99,69 +92,29 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     );
     return Scaffold(
       extendBody: floating,
-      body: floating
-          ? Builder(
-              builder: (context) {
-                final media = MediaQuery.of(context);
-                return MediaQuery(
-                  data: media.copyWith(
-                    padding: media.padding.copyWith(
-                      bottom:
-                          media.padding.bottom + _BottomNavBar.floatingOverlap,
+      body: JournalPaper(
+        child: floating
+            ? Builder(
+                builder: (context) {
+                  final media = MediaQuery.of(context);
+                  return MediaQuery(
+                    data: media.copyWith(
+                      padding: media.padding.copyWith(
+                        bottom:
+                            media.padding.bottom +
+                            _BottomNavBar.floatingOverlap,
+                      ),
                     ),
-                  ),
-                  child: pages,
-                );
-              },
-            )
-          : pages,
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-      floatingActionButton: _index == 0
-          ? _NewRecipeButton(onPressed: _createRecipe)
-          : null,
+                    child: pages,
+                  );
+                },
+              )
+            : pages,
+      ),
       bottomNavigationBar: _BottomNavBar(
         index: _index,
         onChange: _jumpTo,
         floating: floating,
-      ),
-    );
-  }
-}
-
-class _NewRecipeButton extends StatelessWidget {
-  const _NewRecipeButton({required this.onPressed});
-
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return Material(
-      color: colors.action,
-      shape: const StadiumBorder(),
-      elevation: 2,
-      shadowColor: Theme.of(context).shadowColor.withValues(alpha: 0.22),
-      child: InkWell(
-        onTap: onPressed,
-        customBorder: const StadiumBorder(),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(FLucideIcons.plus, size: 20, color: colors.onAction),
-              const SizedBox(width: 6),
-              Text(
-                '新菜',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: colors.onAction,
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }
@@ -180,7 +133,7 @@ class _BottomNavBar extends StatelessWidget {
 
   static const _items = [
     (icon: FLucideIcons.bookOpen, label: '菜谱'),
-    (icon: FLucideIcons.history, label: '记录'),
+    (icon: FLucideIcons.notebookPen, label: '记录'),
     (icon: FLucideIcons.settings2, label: '设置'),
   ];
 
@@ -230,7 +183,7 @@ class _BottomNavBar extends StatelessWidget {
     }
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: colors.surface.withValues(alpha: 0.92),
+        color: colors.canvasBase,
         border: Border(top: BorderSide(color: colors.line)),
       ),
       child: SizedBox(
@@ -304,51 +257,40 @@ class _NavItemState extends State<_NavItem>
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: widget.onTap,
-      child: TweenAnimationBuilder<Color?>(
-        duration: context.motion(const Duration(milliseconds: 220)),
-        curve: Curves.easeOutCubic,
-        tween: ColorTween(end: widget.selected ? logoRose : logoRoseSoft),
-        builder: (context, color, _) => Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            AnimatedContainer(
-              duration: context.motion(const Duration(milliseconds: 220)),
-              curve: Curves.easeOutCubic,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              decoration: BoxDecoration(
-                color: widget.selected
-                    ? const Color(0xFFFDE8EF)
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(18),
+    return Semantics(
+      selected: widget.selected,
+      button: true,
+      child: InkWell(
+        onTap: widget.onTap,
+        child: TweenAnimationBuilder<Color?>(
+          duration: context.motion(const Duration(milliseconds: 220)),
+          curve: Curves.easeOutCubic,
+          tween: ColorTween(
+            end: widget.selected
+                ? context.colors.primary
+                : context.colors.muted,
+          ),
+          builder: (context, color, _) => Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              ScaleTransition(
+                scale: _scale,
+                child: Icon(widget.icon, size: 21, color: color),
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  AnimatedBuilder(
-                    animation: _scale,
-                    builder: (context, child) =>
-                        Transform.scale(scale: _scale.value, child: child),
-                    child: Icon(widget.icon, size: 20, color: color),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    widget.label,
-                    style: TextStyle(
-                      color: color,
-                      fontSize: 11,
-                      height: 1.1,
-                      fontWeight: widget.selected
-                          ? FontWeight.w700
-                          : FontWeight.w400,
-                    ),
-                  ),
-                ],
+              const SizedBox(height: 4),
+              Text(
+                widget.label,
+                style: TextStyle(
+                  color: color,
+                  fontSize: 11,
+                  height: 1.1,
+                  fontWeight: widget.selected
+                      ? FontWeight.w700
+                      : FontWeight.w400,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
