@@ -11,6 +11,7 @@ import '../core/appearance/appearance.dart';
 import '../core/branding/app_brand.dart';
 import '../core/media/image_storage.dart';
 import '../core/theme/app_theme.dart';
+import '../core/update/update_banner.dart';
 import 'home_shell.dart';
 
 class LigyRecipeApp extends ConsumerWidget {
@@ -34,7 +35,7 @@ class LigyRecipeApp extends ConsumerWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       builder: (context, child) => _ThemedShell(config: config, child: child!),
-      home: const HomeShell(),
+      home: const UpdateNotificationLayer(child: HomeShell()),
     );
   }
 }
