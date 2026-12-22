@@ -221,6 +221,43 @@ void main() {
     },
   );
 
+  test('new recipes default to the meat category', () async {
+    final id = await repository.saveRecipe(RecipeDraft(name: '新菜'));
+    expect((await repository.loadRecipe(id))!.recipe.category, 'meat');
+  });
+
+  test('updating a recipe keeps sources from the draft', () async {
+    final id = await repository.saveRecipe(
+      RecipeDraft(
+        name: '红烧肉',
+        sources: const [
+          SourceDraft(
+            platform: 'other',
+            title: '旧来源',
+            shareUrl: 'https://example.com/a',
+            pageUrl: 'https://example.com/a',
+          ),
+        ],
+      ),
+    );
+    await repository.saveRecipe(
+      RecipeDraft(
+        id: id,
+        name: '红烧肉',
+        sources: const [
+          SourceDraft(
+            platform: 'bilibili',
+            title: '新来源',
+            shareUrl: 'https://b23.tv/demo',
+            pageUrl: 'https://www.bilibili.com/video/BV1xx411c7mD',
+          ),
+        ],
+      ),
+    );
+    final detail = await repository.loadRecipe(id);
+    expect(detail!.sources.single.title, '新来源');
+  });
+
   test('stores one to five stars and keeps servings', () async {
     final id = await repository.saveRecipe(
       RecipeDraft(name: '红烧肉', servings: 4, difficulty: 4),

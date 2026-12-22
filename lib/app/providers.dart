@@ -58,3 +58,8 @@ final categoriesProvider = StreamProvider<List<CategoryRow>>(
 );
 
 final recipeSortProvider = StateProvider<RecipeSort>((ref) => RecipeSort.count);
+
+/// 菜品详情页是否显示「开始做菜」。默认关闭，由设置页开关写入。
+const showCookingModePrefsKey = 'showCookingMode';
+
+final showCookingModeProvider = StateProvider<bool>((ref) => false);

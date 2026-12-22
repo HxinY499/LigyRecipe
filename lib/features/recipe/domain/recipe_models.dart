@@ -254,7 +254,7 @@ class RecipeDraft {
     this.durationMinutes = 0,
     this.difficulty = defaultDifficultyStars,
     this.taste = defaultTasteStars,
-    this.category = 'other',
+    this.category = 'meat',
     this.wantToCook = false,
     this.cookOften = false,
     this.hasCooked = false,
@@ -317,6 +317,15 @@ class RecipeDraft {
             instruction: row.instruction,
             imagePath: row.imagePath,
             timerMinutes: row.timerMinutes,
+          ),
+      ],
+      sources: [
+        for (final row in detail.sources)
+          SourceDraft(
+            platform: row.platform,
+            title: row.title,
+            shareUrl: row.shareUrl,
+            pageUrl: row.pageUrl,
           ),
       ],
     );

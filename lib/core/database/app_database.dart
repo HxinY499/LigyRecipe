@@ -24,7 +24,7 @@ class Recipes extends Table {
   IntColumn get servings => integer().withDefault(const Constant(2))();
   IntColumn get durationMinutes => integer().withDefault(const Constant(0))();
   IntColumn get difficulty => integer().withDefault(const Constant(3))();
-  TextColumn get category => text().withDefault(const Constant('other'))();
+  TextColumn get category => text().withDefault(const Constant('meat'))();
   IntColumn get taste => integer().withDefault(const Constant(2))();
   BoolColumn get favorite => boolean().withDefault(const Constant(false))();
   BoolColumn get pinned => boolean().withDefault(const Constant(false))();

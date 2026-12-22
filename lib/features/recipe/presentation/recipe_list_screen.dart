@@ -368,13 +368,6 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
       itemCount: visible.length,
       itemBuilder: (context, index) {
         final dish = visible[index];
-        final day = DateTime.tryParse(dish.lastCookedOn ?? '');
-        final fallback = [
-          if (dish.durationMinutes > 0)
-            formatRecipeDuration(dish.durationMinutes),
-          ...dish.labels,
-          if (dish.labels.isEmpty) ...dish.ingredientNames.take(3),
-        ].join(' · ');
         return JournalEntry(
           key: ValueKey(dish.id),
           index: index,
@@ -406,18 +399,9 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
                     semanticLabel: '已收藏',
                   ),
                 ),
-              if (sort == RecipeSort.taste) Text('美味 ${dish.taste}/3 · '),
-              if (sort == RecipeSort.duration)
-                Text('${formatRecipeDuration(dish.durationMinutes)} · '),
-              if (sort == RecipeSort.newest)
-                Text('${_added(dish.createdAt)}添加 · '),
-              if ((sort == RecipeSort.recent || sort == RecipeSort.count) &&
-                  day != null)
-                Text('${day.month}月${day.day}日 · '),
-              Text(dish.cookCount == 0 ? '还没做过' : '做过 ${dish.cookCount} 次'),
             ],
           ),
-          note: dish.lastChanges.isEmpty ? fallback : dish.lastChanges,
+          note: dish.labels.join(' · '),
           onLongPress: () => _quickActions(dish),
           onTap: () {
             FocusScope.of(context).unfocus();
@@ -431,11 +415,6 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
       },
     );
   }
-}
-
-String _added(int timestamp) {
-  final date = DateTime.fromMillisecondsSinceEpoch(timestamp);
-  return '${date.month}月${date.day}日';
 }
 
 class _CategoryTabs extends StatelessWidget {

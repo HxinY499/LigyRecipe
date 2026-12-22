@@ -32,7 +32,10 @@ void main() {
     if (root.existsSync()) root.deleteSync(recursive: true);
   });
 
-  Future<void> openApp(WidgetTester tester) async {
+  Future<void> openApp(
+    WidgetTester tester, {
+    bool showCookingMode = false,
+  }) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -46,6 +49,7 @@ void main() {
           appearanceProvider.overrideWith(
             () => AppearanceController.seeded(AppearanceConfig.initial),
           ),
+          showCookingModeProvider.overrideWith((ref) => showCookingMode),
         ],
         child: const LigyRecipeApp(),
       ),
@@ -107,7 +111,8 @@ void main() {
       await tester.enterText(find.byType(EditableText).first, '凉拌黄瓜');
       await tester.tap(find.byTooltip('保存'));
       await tester.pumpAndSettle();
-      expect(find.text('还没做过'), findsOneWidget);
+      expect(find.text('凉拌黄瓜'), findsOneWidget);
+      expect(find.text('还没做过'), findsNothing);
       await tester.tap(find.text('凉拌黄瓜'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('记一次'));
@@ -115,10 +120,13 @@ void main() {
       await tester.enterText(find.byType(EditableText), '下次少放一勺醋');
       await tester.tap(find.byTooltip('保存'));
       await tester.pumpAndSettle();
+      expect(find.text('下次少放一勺醋'), findsOneWidget);
+      expect(find.text('做过 1 次 · 耗时未填'), findsOneWidget);
       await tester.tap(find.byTooltip('返回'));
       await tester.pumpAndSettle();
-      expect(find.text('下次少放一勺醋'), findsOneWidget);
-      expect(find.text('做过 1 次'), findsOneWidget);
+      expect(find.text('凉拌黄瓜'), findsOneWidget);
+      expect(find.text('下次少放一勺醋'), findsNothing);
+      expect(find.text('做过 1 次'), findsNothing);
       await tester.tap(find.text('记录'));
       await tester.pumpAndSettle();
       expect(find.text('下厨记录'), findsOneWidget);
@@ -142,6 +150,7 @@ void main() {
         durationMinutes: 15,
         difficulty: 1,
         wantToCook: true,
+        labels: const ['家常'],
         ingredients: [
           IngredientDraft(name: '鸡蛋', amount: '3 个'),
           IngredientDraft(name: '番茄', amount: '2 个'),
@@ -169,8 +178,9 @@ void main() {
     await openApp(tester);
 
     expect(find.text('番茄炒蛋'), findsOneWidget);
-    expect(find.text('做过 1 次'), findsOneWidget);
-    expect(find.text('番茄多放了一个'), findsOneWidget);
+    expect(find.text('家常'), findsOneWidget);
+    expect(find.text('做过 1 次'), findsNothing);
+    expect(find.text('番茄多放了一个'), findsNothing);
     await tester.ensureVisible(find.text('番茄炒蛋'));
     await tester.pump();
     await tester.tap(find.text('番茄炒蛋'));
@@ -194,6 +204,8 @@ void main() {
 
     await show('做过 1 次 · 15 分钟');
     expect(find.text('做过 1 次 · 15 分钟'), findsOneWidget);
+    expect(find.text('2 人份'), findsNothing);
+    expect(find.text('开始做菜'), findsNothing);
     expect(find.text('想做'), findsNothing);
     expect(find.text('常做'), findsNothing);
     expect(find.text('做过'), findsNothing);
@@ -239,7 +251,7 @@ void main() {
           ],
         ),
       );
-      await openApp(tester);
+      await openApp(tester, showCookingMode: true);
       Future<void> tap(String text) async {
         await tester.tap(find.text(text).last);
         await tester.pumpAndSettle();

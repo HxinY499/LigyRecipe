@@ -343,7 +343,7 @@ class $RecipesTable extends Recipes with TableInfo<$RecipesTable, RecipeRow> {
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: const Constant('other'),
+    defaultValue: const Constant('meat'),
   );
   static const VerificationMeta _tasteMeta = const VerificationMeta('taste');
   @override

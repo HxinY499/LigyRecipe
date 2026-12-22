@@ -16,7 +16,6 @@ import 'cook_log_editor_screen.dart';
 import 'cooking_screen.dart';
 import 'recipe_editor_screen.dart';
 import 'recipe_widgets.dart';
-import 'source_pages.dart';
 import 'step_timer_dialog.dart';
 
 class RecipeDetailScreen extends ConsumerWidget {
@@ -62,12 +61,16 @@ class _DetailBody extends ConsumerWidget {
     final bottom = MediaQuery.paddingOf(context).bottom + 24;
     final categories = ref.watch(categoriesProvider).valueOrNull;
     final repo = ref.watch(recipeRepositoryProvider);
+    final showCookingMode = ref.watch(showCookingModeProvider);
     return AppTopBar(
       title: '菜品',
       actions: [
         AppHeaderAction(
           icon: recipe.favorite ? Icons.favorite : Icons.favorite_outline,
           tooltip: recipe.favorite ? '取消收藏' : '收藏',
+          color: colors.brightness == Brightness.dark
+              ? const Color(0xFFFF6B6B)
+              : const Color(0xFFE53935),
           onTap: () => repo.setStatus(recipe.id, favorite: !recipe.favorite),
         ),
         AppHeaderAction(
@@ -153,7 +156,6 @@ class _DetailBody extends ConsumerWidget {
                           .firstOrNull
                           ?.name ??
                       RecipeCategory.fromValue(recipe.category).label,
-                  '${recipe.servings} 人份',
                   ...detail.labels,
                 ].join(' · '),
                 style: TextStyle(color: colors.primary, fontSize: 14),
@@ -175,9 +177,10 @@ class _DetailBody extends ConsumerWidget {
                 starCount: tasteStarCount,
               ),
               const SizedBox(height: 14),
-              if (detail.steps.isNotEmpty ||
-                  detail.ingredients.isNotEmpty ||
-                  detail.garnishes.isNotEmpty)
+              if (showCookingMode &&
+                  (detail.steps.isNotEmpty ||
+                      detail.ingredients.isNotEmpty ||
+                      detail.garnishes.isNotEmpty))
                 AppButton(
                   onPress: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
@@ -254,31 +257,17 @@ class _DetailBody extends ConsumerWidget {
                         ],
                       ),
               ),
-              _JournalSection(
-                title: '教程来源',
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (detail.sources.isEmpty)
-                      Text('还没有外部链接', style: TextStyle(color: colors.muted)),
-                    for (final source in detail.sources)
-                      _SourceTile(source: source),
-                    QuietAction(
-                      label: '添加来源',
-                      icon: FLucideIcons.link,
-                      color: colors.muted,
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) =>
-                                SourceEditorPage(recipeId: recipe.id),
-                          ),
-                        );
-                      },
-                    ),
-                  ],
+              if (detail.sources.isNotEmpty)
+                _JournalSection(
+                  title: '教程来源',
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (final source in detail.sources)
+                        _SourceTile(source: source),
+                    ],
+                  ),
                 ),
-              ),
               _JournalSection(
                 title: '做菜记录',
                 child: Column(
