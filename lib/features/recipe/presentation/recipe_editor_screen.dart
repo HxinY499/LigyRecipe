@@ -14,6 +14,7 @@ import '../domain/recipe_models.dart';
 import '../../settings/presentation/categories_screen.dart';
 import 'recipe_images.dart';
 import 'recipe_widgets.dart';
+import 'source_pages.dart';
 
 class RecipeEditorScreen extends ConsumerStatefulWidget {
   const RecipeEditorScreen({super.key, this.recipeId, this.initial});
@@ -117,7 +118,7 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
       labels: List.of(_draft.labels),
       ingredients: _draft.ingredients,
       steps: _draft.steps,
-      sources: widget.recipeId == null ? List.of(_draft.sources) : const [],
+      sources: List.of(_draft.sources),
     );
     try {
       final id = await ref.read(recipeRepositoryProvider).saveRecipe(draft);
@@ -364,25 +365,34 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
                     icon: FLucideIcons.plus,
                     onTap: () => setState(() => _draft.steps.add(StepDraft())),
                   ),
-                  if (_draft.sources.isNotEmpty && widget.recipeId == null) ...[
-                    const SectionHeading('将保存的来源'),
-                    for (final source in _draft.sources)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Row(
-                          children: [
-                            PlatformBadge(platform: source.platform),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                source.title,
-                                style: TextStyle(color: colors.ink),
-                              ),
+                  const SectionHeading('教程来源'),
+                  for (var i = 0; i < _draft.sources.length; i++)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Row(
+                        children: [
+                          PlatformBadge(platform: _draft.sources[i].platform),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              _draft.sources[i].title,
+                              style: TextStyle(color: colors.ink),
                             ),
-                          ],
-                        ),
+                          ),
+                          AppHeaderAction(
+                            icon: FLucideIcons.x,
+                            tooltip: '删除来源',
+                            onTap: () =>
+                                setState(() => _draft.sources.removeAt(i)),
+                          ),
+                        ],
                       ),
-                  ],
+                    ),
+                  QuietAction(
+                    label: '添加来源',
+                    icon: FLucideIcons.link,
+                    onTap: _addSource,
+                  ),
                   const SizedBox(height: 16),
                   AppButton(
                     onPress: _saving ? null : _save,
@@ -392,6 +402,14 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
               ),
       ),
     );
+  }
+
+  Future<void> _addSource() async {
+    final source = await Navigator.of(context).push<SourceDraft>(
+      MaterialPageRoute(builder: (_) => const SourceEditorPage()),
+    );
+    if (source == null || !mounted) return;
+    setState(() => _draft.sources.add(source));
   }
 
   Future<void> _pickStepImage(int index) async {
@@ -802,7 +820,7 @@ class _StepEditorState extends State<_StepEditor> {
           const SizedBox(height: 8),
           AppTextField(
             controller: _timer,
-            label: const Text('计时（可不填）'),
+            label: const Text('计时'),
             hint: '分钟',
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],

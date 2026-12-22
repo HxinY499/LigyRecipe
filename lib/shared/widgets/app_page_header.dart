@@ -149,6 +149,7 @@ class AppHeaderAction extends StatelessWidget {
     required this.icon,
     required this.onTap,
     this.tooltip,
+    this.color,
   });
 
   final IconData icon;
@@ -156,6 +157,9 @@ class AppHeaderAction extends StatelessWidget {
   /// null 时不响应点击，图标同时置灰。
   final VoidCallback? onTap;
   final String? tooltip;
+
+  /// 覆盖默认图标色。收藏爱心等需要固定语义色时传入。
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -173,7 +177,7 @@ class AppHeaderAction extends StatelessWidget {
             icon,
             size: kAppHeaderIconSize,
             color: active
-                ? Color.lerp(colors.ink, colors.muted, 0.3)
+                ? (color ?? Color.lerp(colors.ink, colors.muted, 0.3))
                 : colors.inactive,
           ),
         ),
@@ -588,12 +592,15 @@ class AppPageHeader extends StatelessWidget {
 /// 推挤标题，实测导致「有返回 64 / 无返回 16」两种左缘；也因此本组件
 /// **不是** PreferredSizeWidget，不能塞进 `Scaffold.appBar`，要当 body 用。
 ///
-/// 用法：`Scaffold(body: AppTopBar(title: '记一笔', slivers: [...]))`
+/// 用法：`AppTopBar(title: '记一笔', slivers: [...])`
 ///
 /// 自带滚动的主体（聊天记录、输入框）改走 [body]，不要塞进 [slivers]。
 /// `SliverFillRemaining(hasScrollBody: true)` 申报的滚动范围是整屏高度，
 /// 页头之外永远还剩大约一条标题的可滚距离；输入框聚焦时系统会把光标滚进
 /// 可见区域，整页就上移，内容钻进钉住的标题背后。
+///
+/// 本组件自己包一层 [Scaffold]，并在键盘弹出时收缩主体，输入框才能滚到
+/// 键盘上方。二级页由路由直接推入，外层没有可继承的 Scaffold。
 class AppTopBar extends StatelessWidget {
   const AppTopBar({
     super.key,
@@ -682,10 +689,15 @@ class AppTopBar extends StatelessWidget {
               ],
             );
     }
-    return Material(
-      // 页底仍然要解析：壁纸模式下它是透明的，壁纸从这里透上来。
-      color: backgroundColor ?? context.colors.canvas,
-      child: backgroundColor == null ? JournalPaper(child: page) : page,
+    final canvas = backgroundColor ?? context.colors.canvas;
+    return Scaffold(
+      resizeToAvoidBottomInset: true,
+      backgroundColor: canvas,
+      body: Material(
+        // 页底仍然要解析：壁纸模式下它是透明的，壁纸从这里透上来。
+        color: canvas,
+        child: backgroundColor == null ? JournalPaper(child: page) : page,
+      ),
     );
   }
 }

@@ -313,7 +313,12 @@ class RecipeRepository {
       final selected = await (_db.select(
         _db.dishCategories,
       )..where((row) => row.id.equals(draft.category))).getSingleOrNull();
-      final category = selected?.id ?? 'other';
+      final meat = selected == null
+          ? await (_db.select(
+              _db.dishCategories,
+            )..where((row) => row.id.equals('meat'))).getSingleOrNull()
+          : null;
+      final category = selected?.id ?? meat?.id ?? 'other';
       final existing = await (_db.select(
         _db.recipes,
       )..where((row) => row.id.equals(id))).getSingleOrNull();
@@ -362,6 +367,7 @@ class RecipeRepository {
             updatedAt: Value(now),
           ),
         );
+        await _replaceSources(id, draft.sources, now);
       }
       await _replaceIngredients(id, draft.ingredients);
       await _replaceSteps(id, draft.steps);
@@ -530,6 +536,19 @@ class RecipeRepository {
       await _touch(log.recipeId, DateTime.now().millisecondsSinceEpoch);
     });
     await _images.deleteTransactionDirectory(id);
+  }
+
+  Future<void> _replaceSources(
+    String recipeId,
+    List<SourceDraft> sources,
+    int now,
+  ) async {
+    await (_db.delete(
+      _db.recipeSources,
+    )..where((row) => row.recipeId.equals(recipeId))).go();
+    for (final source in sources) {
+      await _insertSource(recipeId, source, now);
+    }
   }
 
   Future<void> _insertSource(

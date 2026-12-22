@@ -22,6 +22,7 @@ void main() async {
   }
   await warmUp;
   final sort = prefs?.getString('recipeSort');
+  final showCookingMode = prefs?.getBool(showCookingModePrefsKey) ?? false;
   runApp(
     ProviderScope(
       overrides: [
@@ -33,6 +34,7 @@ void main() async {
               RecipeSort.values.where((v) => v.name == sort).firstOrNull ??
               RecipeSort.count,
         ),
+        showCookingModeProvider.overrideWith((ref) => showCookingMode),
         if (appearance case final config?)
           appearanceProvider.overrideWith(
             () => AppearanceController.seeded(config),

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../app/providers.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_widgets.dart';
 import 'about_card.dart';
@@ -7,13 +10,14 @@ import 'backup_screen.dart';
 import 'categories_screen.dart';
 import 'settings_widgets.dart';
 
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.colors;
     final bottom = MediaQuery.paddingOf(context).bottom + 24;
+    final showCookingMode = ref.watch(showCookingModeProvider);
     return AppPageHeader(
       title: '设置',
       slivers: [
@@ -48,6 +52,15 @@ class SettingsScreen extends StatelessWidget {
                       ),
                     ),
                   ),
+                  SettingsItem(
+                    icon: Icons.soup_kitchen_outlined,
+                    title: '开始做菜',
+                    subtitle: '在菜品详情页显示开始做菜按钮',
+                    trailing: Switch(
+                      value: showCookingMode,
+                      onChanged: (value) => _setShowCookingMode(ref, value),
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 24),
@@ -67,5 +80,17 @@ class SettingsScreen extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  Future<void> _setShowCookingMode(WidgetRef ref, bool value) async {
+    ref.read(showCookingModeProvider.notifier).state = value;
+    try {
+      await (await SharedPreferences.getInstance()).setBool(
+        showCookingModePrefsKey,
+        value,
+      );
+    } on Exception {
+      // 开关已经生效，偏好写盘失败时下次启动回到默认关闭。
+    }
   }
 }

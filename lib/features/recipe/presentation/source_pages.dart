@@ -11,9 +11,10 @@ import 'recipe_editor_screen.dart';
 import 'recipe_widgets.dart';
 
 class SourceEditorPage extends ConsumerStatefulWidget {
-  const SourceEditorPage({super.key, required this.recipeId});
+  const SourceEditorPage({super.key, this.recipeId});
 
-  final String recipeId;
+  /// 为空时只把解析结果交回编辑页，保存菜品时再写入。
+  final String? recipeId;
 
   @override
   ConsumerState<SourceEditorPage> createState() => _SourceEditorPageState();
@@ -68,17 +69,20 @@ class _SourceEditorPageState extends ConsumerState<SourceEditorPage> {
       showAppToast(context, message: '写上来源标题', level: AppToastLevel.error);
       return;
     }
+    final source = SourceDraft(
+      platform: link.platform.key,
+      title: title,
+      shareUrl: link.shareUrl,
+      pageUrl: link.pageUrl,
+    );
+    final recipeId = widget.recipeId;
+    if (recipeId == null) {
+      Navigator.of(context).pop(source);
+      return;
+    }
     await ref
         .read(recipeRepositoryProvider)
-        .addSource(
-          recipeId: widget.recipeId,
-          source: SourceDraft(
-            platform: link.platform.key,
-            title: title,
-            shareUrl: link.shareUrl,
-            pageUrl: link.pageUrl,
-          ),
-        );
+        .addSource(recipeId: recipeId, source: source);
     if (mounted) Navigator.of(context).pop();
   }
 
