@@ -14,6 +14,7 @@ import 'package:ligy_recipe/features/recipe/application/recipe_repository.dart';
 import 'package:ligy_recipe/features/recipe/application/kitchen_timers.dart';
 import 'package:ligy_recipe/features/recipe/domain/recipe_models.dart';
 import 'package:ligy_recipe/features/recipe/presentation/recipe_detail_screen.dart';
+import 'package:ligy_recipe/features/recipe/presentation/recipe_widgets.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -219,7 +220,12 @@ void main() {
     expect(find.text('计时 2 分钟'), findsOneWidget);
     await show('家常番茄炒蛋');
     expect(find.text('家常番茄炒蛋'), findsOneWidget);
-    expect(find.text('小红书'), findsOneWidget);
+    expect(find.byType(PlatformIcon), findsOneWidget);
+    expect(find.text('小红书'), findsNothing);
+    expect(
+      find.text('https://www.xiaohongshu.com/explore/64ab12cd34ef5678901234ab'),
+      findsNothing,
+    );
     await show('番茄多放了一个');
     expect(
       find.descendant(
