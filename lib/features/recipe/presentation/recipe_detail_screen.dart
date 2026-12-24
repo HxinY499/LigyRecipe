@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 
 import '../../../app/providers.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/platform/source_launcher.dart';
+import '../../../core/source/source_display.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/ledger_date.dart';
 import '../../../shared/widgets/app_widgets.dart';
@@ -263,8 +265,16 @@ class _DetailBody extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      for (final source in detail.sources)
-                        _SourceTile(source: source),
+                      for (var i = 0; i < detail.sources.length; i++) ...[
+                        if (i > 0)
+                          Divider(
+                            height: 1,
+                            thickness: 0.6,
+                            color: colors.lineSoft,
+                            indent: 32,
+                          ),
+                        _SourceTile(source: detail.sources[i]),
+                      ],
                     ],
                   ),
                 ),
@@ -427,56 +437,90 @@ class _SourceTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.colors;
+    final displayTitle = sourceDisplayTitle(
+      platform: source.platform,
+      title: source.title,
+      pageUrl: source.pageUrl,
+      shareUrl: source.shareUrl,
+    );
     return InkWell(
       onTap: () => _open(context, ref),
+      onLongPress: () => _showActions(context, ref),
       child: Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Column(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                PlatformBadge(platform: source.platform),
-                const Spacer(),
-                AppHeaderAction(
-                  icon: FLucideIcons.trash2,
-                  tooltip: '删除来源',
-                  onTap: () async {
-                    final confirmed = await showAppConfirmDialog(
-                      context,
-                      message: '删除这条来源？',
-                      confirmLabel: '删除',
-                    );
-                    if (!confirmed) return;
-                    await ref
-                        .read(recipeRepositoryProvider)
-                        .deleteSource(source.id);
-                  },
-                ),
-              ],
-            ),
-            Text(
-              source.title,
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-                color: colors.ink,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              '页面 ${source.pageUrl}',
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 12, color: colors.muted),
-            ),
-            if (source.shareUrl != source.pageUrl)
-              Text(
-                '原始 ${source.shareUrl}',
-                maxLines: 1,
+            PlatformIcon(platform: source.platform),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                displayTitle,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 12, color: colors.inactive),
+                style: TextStyle(
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w500,
+                  height: 22 / 14.5,
+                  color: colors.ink,
+                ),
               ),
+            ),
+            const SizedBox(width: 8),
+            SizedBox(
+              height: 22,
+              child: Center(
+                child: Icon(
+                  FLucideIcons.arrowUpRight,
+                  size: 15,
+                  color: colors.inactive,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showActions(BuildContext context, WidgetRef ref) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: context.colors.surface,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(FLucideIcons.externalLink),
+              title: const Text('在原 App 中打开'),
+              onTap: () {
+                Navigator.pop(ctx);
+                _open(context, ref);
+              },
+            ),
+            ListTile(
+              leading: const Icon(FLucideIcons.copy),
+              title: const Text('复制链接'),
+              onTap: () async {
+                Navigator.pop(ctx);
+                await Clipboard.setData(
+                  ClipboardData(
+                    text: sourceCopyLink(
+                      pageUrl: source.pageUrl,
+                      shareUrl: source.shareUrl,
+                    ),
+                  ),
+                );
+                if (!context.mounted) return;
+                showAppToast(
+                  context,
+                  message: '已复制链接',
+                  level: AppToastLevel.success,
+                );
+              },
+            ),
           ],
         ),
       ),

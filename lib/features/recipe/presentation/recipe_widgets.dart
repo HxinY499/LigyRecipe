@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:forui/forui.dart';
 
 import '../../../core/media/image_storage.dart';
@@ -49,6 +50,55 @@ class PlatformBadge extends StatelessWidget {
           fontWeight: FontWeight.w700,
         ),
       ),
+    );
+  }
+}
+
+/// 详情页教程来源的实心平台图标：22×22，圆角 6。
+class PlatformIcon extends StatelessWidget {
+  const PlatformIcon({super.key, required this.platform});
+
+  final String platform;
+
+  static const size = 22.0;
+  static const radius = 6.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final kind = SourcePlatform.fromKey(platform);
+    final background = switch (kind) {
+      SourcePlatform.xiaohongshu => const Color(0xFFFF2442),
+      SourcePlatform.bilibili => const Color(0xFFFB7299),
+      SourcePlatform.other => context.colors.muted,
+    };
+    final Widget glyph = switch (kind) {
+      SourcePlatform.xiaohongshu => SvgPicture.asset(
+        'assets/icons/xiaohongshu.svg',
+        width: 17,
+        height: 17,
+        colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
+      ),
+      SourcePlatform.bilibili => SvgPicture.asset(
+        'assets/icons/bilibili.svg',
+        width: 13,
+        height: 13,
+        colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
+      ),
+      SourcePlatform.other => const Icon(
+        FLucideIcons.link,
+        size: 12,
+        color: Colors.white,
+      ),
+    };
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(radius),
+      ),
+      child: glyph,
     );
   }
 }

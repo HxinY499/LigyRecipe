@@ -151,6 +151,9 @@ void main() {
     expect(find.text('教程来源'), findsOneWidget);
     expect(find.text('红烧肉教程'), findsOneWidget);
     expect(find.text('添加来源'), findsNothing);
+    expect(find.textContaining('https://'), findsNothing);
+    expect(find.byTooltip('删除来源'), findsNothing);
+    expect(find.byType(PlatformIcon), findsOneWidget);
     await disposeApp(tester);
   });
 
